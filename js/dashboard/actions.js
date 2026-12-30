@@ -1,7 +1,4 @@
 // --- aksi ---
-function edit(k){const f=$('kform');f.reset();
- for(const n of['id','jenjang_id','tanggal','judul','platform','status','caption'])f.elements[n].value=k[n]??f.elements[n].value;
- f.elements.id.value=k.id||'';$('kdel').hidden=$('kdesign').hidden=!k.id;$('dlg').showModal()}
 $('view').onclick=async e=>{
  const wr=e.target.closest('[data-warna]');
  if(wr){const i=wr.form.elements.warna;i.value=wr.dataset.warna;i.dispatchEvent(new Event('input',{bubbles:true}));return}
@@ -25,9 +22,6 @@ $('view').onclick=async e=>{
  else if(add)edit({jenjang_id:cur.id,tanggal:add.dataset.add,platform:'Instagram',status:'Ide'});
  else if(mo){month=new Date(month.getFullYear(),month.getMonth()+ +mo.dataset.month,1);route()}};
 const formRow=()=>{const r=Object.fromEntries(new FormData($('kform')));r.id=r.id||crypto.randomUUID();r.judul=r.judul.trim();return r};
-$('kform').onsubmit=async e=>{e.preventDefault();const r=formRow();if(!r.judul)return toast('Judul tidak boleh kosong.');if(await put('konten',r)){$('dlg').close();route();toast('Konten tersimpan.')}};
-$('kcancel').onclick=()=>$('dlg').close();
-$('kdel').onclick=async()=>{if(confirm('Hapus konten ini?')&&await del($('kform').elements.id.value)){$('dlg').close();route()}};
 $('kdesign').onclick=async()=>{if(!$('kform').reportValidity())return;const r=formRow();if(!await put('konten',r))return;const j=J.find(x=>x.id===r.jenjang_id);$('dlg').close();loaded=null;
  location.hash=`#j/${j.id}/template`;route();const w=r.judul.split(' '),h=Math.ceil(w.length/3);$('t1').value=w.slice(0,h).join(' ');$('t2').value=w.slice(h).join(' ');draw();simpan()};
 let sibuk=false;
