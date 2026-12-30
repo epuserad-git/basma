@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Dashboard manajemen konten Yayasan Badrussalam Magetan.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#6b1027">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Dashboard konten BASMA</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Gochi+Hand&family=Nanum+Pen+Script&family=Montserrat:wght@400;500;700;800&display=swap">
 <style>
@@ -418,6 +421,9 @@ $('logout').onclick=async()=>{if(!demo)await sb.auth.signOut();location.hash='';
 // tampilkan login hanya setelah pasti tidak ada sesi
 function showGate(){$('boot').hidden=true;$('gate').hidden=!!me}
 (sb?sb.auth.getSession().then(({data})=>data.session&&enter(data.session.user)):Promise.resolve()).then(showGate,showGate);
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>

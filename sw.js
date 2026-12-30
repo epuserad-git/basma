@@ -1,0 +1,19 @@
+// Network-first: update langsung terpakai, cache hanya cadangan saat offline.
+const CACHE='basma-v1';
+const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const CDN=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
+
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys()
+  .then(k=>Promise.all(k.filter(n=>n.startsWith('basma-')&&n!==CACHE).map(n=>caches.delete(n))))
+  .then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);
+  // data dan login Supabase tidak pernah disimpan di cache
+  if(e.request.method!=='GET'||(u.origin!==location.origin&&!CDN.includes(u.hostname)))return;
+  e.respondWith(fetch(e.request).then(r=>{
+    if(r.ok||r.type==='opaque'){const copy=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(e.request,copy)))}
+    return r;
+  }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request,{ignoreSearch:e.request.mode==='navigate'}))
+    .then(m=>m||Response.error())));
+});
