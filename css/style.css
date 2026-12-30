@@ -252,3 +252,5 @@ h3.telat{font-size:14px}
 #galeri{display:grid;grid-template-columns:1fr 1fr;align-content:start}
 #galeri h2,#galeri p{grid-column:1/-1}
 }
+#f .aksi .ikon{flex:none;width:44px;padding:6px 0;font-size:18px}
+#f .aksi button:disabled{opacity:.35;cursor:default}

@@ -51,3 +51,37 @@ const jadwal=()=>{clearTimeout(t);t=setTimeout(mini,200)};
 draw=(...a)=>{asli(...a);jadwal()};
 addEventListener('resize',jadwal);addEventListener('hashchange',jadwal);jadwal();
 })();
+
+// --- undo / redo editor ---
+(()=>{
+const MAKS=50,nomor=new WeakMap();let n=0,riwayat=[],pos=0,milik=null,disentuh=false,t;
+const id=o=>o?(nomor.get(o)||(nomor.set(o,++n),n)):0;
+const potret=()=>({fields:Object.fromEntries(KEEP.map(k=>[k,$(k).value])),deco:$('deco').checked,zoom:$('zoom').value,x:off.x,y:off.y,
+ photo:img.photo,foto,logoL:img.logoL,logoR:img.logoR,data:{...logoData}});
+const kunci=s=>JSON.stringify([s.fields,s.deco,s.zoom,s.x,s.y,id(s.photo),id(s.logoL),id(s.logoR),s.data]);
+const buat=(label,ikon,arah)=>{const b=document.createElement('button');b.type='button';b.className='alt ikon';b.textContent=ikon;b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>pindah(arah);return b};
+const mundur=buat('Urungkan (Ctrl+Z)','↶',-1),maju=buat('Ulangi (Ctrl+Y)','↷',1);
+$('f').querySelector(':scope>.aksi').prepend(mundur,maju);
+const tombol=()=>{mundur.disabled=pos<=0;maju.disabled=pos>=riwayat.length-1};
+const catat=()=>{clearTimeout(t);if(!loaded)return;const s=potret();
+ // ganti jenjang, atau pemuatan awal sebelum disentuh: jadikan titik awal
+ if(milik!==loaded){milik=loaded;disentuh=false}
+ if(!disentuh){riwayat=[s];pos=0}
+ else if(kunci(s)!==kunci(riwayat[pos])){riwayat=[...riwayat.slice(0,pos+1),s].slice(-MAKS);pos=riwayat.length-1}
+ tombol()};
+function pindah(arah){
+ catat();const s=riwayat[pos+arah];if(!s)return;pos+=arah;
+ KEEP.forEach(k=>$(k).value=s.fields[k]);$('deco').checked=s.deco;$('zoom').value=s.zoom;off.x=s.x;off.y=s.y;
+ for(const k of['photo','logoL','logoR'])s[k]?img[k]=s[k]:delete img[k];
+ delete logoData.logoL;delete logoData.logoR;Object.assign(logoData,s.data);
+ foto=s.foto;$('photo').value=$('logoL').value=$('logoR').value='';
+ if(foto)ingat();else{clearTimeout(fotoTimer);idb('readwrite',st=>st.delete(loaded)).catch(()=>{})}
+ draw();simpan();tombol()}
+for(const e of['pointerdown','keydown','wheel','drop'])$('editor').addEventListener(e,()=>{if(!disentuh&&milik===loaded){catat();disentuh=true}},true);
+addEventListener('paste',()=>{disentuh=true},true);
+addEventListener('keydown',e=>{
+ if($('editor').hidden||$('dlg').open||!(e.ctrlKey||e.metaKey)||e.target.matches('textarea,input[type=text]'))return;
+ const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;e.preventDefault();pindah(k==='y'||e.shiftKey?1:-1)});
+const gambar=draw;draw=(...a)=>{gambar(...a);clearTimeout(t);t=setTimeout(catat,400)};
+tombol();draw();
+})();
