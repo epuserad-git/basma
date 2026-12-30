@@ -34,3 +34,20 @@ for(const id of['login','kform']){const form=$(id),kirim=form.onsubmit;
  form.onsubmit=async e=>{e.preventDefault();const b=e.submitter||form.querySelector('button');if(b.disabled)return;b.disabled=true;
   try{await kirim.call(form,e)}finally{b.disabled=false}}}
 })();
+
+// --- kolom template: isinya mengikuti pilihan di #lay ---
+(()=>{
+const lay=$('lay'),g=document.createElement('aside');g.id='galeri';g.innerHTML='<h2>Template</h2>';
+const daftar=[...lay.options].map(o=>{
+ const b=document.createElement('button'),v=document.createElement('canvas');b.type='button';b.append(v,o.textContent);
+ b.onclick=()=>{lay.value=o.value;lay.dispatchEvent(new Event('input',{bubbles:true}))};g.append(b);return{b,v,nilai:o.value}});
+g.insertAdjacentHTML('beforeend','<p>Model lain akan ditambahkan di sini.</p>');
+$('editor').append(g);lay.parentElement.classList.add('pilih-gaya');
+const asli=draw;let t;
+const mini=()=>{if($('editor').hidden||!g.offsetParent)return;const pakai=lay.value;
+ daftar.forEach(d=>{lay.value=d.nilai;asli();d.v.width=270;d.v.height=Math.round(270*c.height/c.width);d.v.getContext('2d').drawImage(c,0,0,d.v.width,d.v.height)});
+ lay.value=pakai;asli();daftar.forEach(d=>d.b.setAttribute('aria-pressed',d.nilai===pakai))};
+const jadwal=()=>{clearTimeout(t);t=setTimeout(mini,200)};
+draw=(...a)=>{asli(...a);jadwal()};
+addEventListener('resize',jadwal);addEventListener('hashchange',jadwal);jadwal();
+})();
