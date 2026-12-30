@@ -1,5 +1,5 @@
 // Network-first: update langsung terpakai, cache hanya cadangan saat offline.
-const CACHE='basma-v7';
+const CACHE='basma-v8';
 const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 const CDN=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 

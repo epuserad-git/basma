@@ -170,6 +170,15 @@ dialog{box-shadow:var(--s3)}
 #gate form{border-radius:14px}
 textarea{resize:vertical}
 .aksi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}.aksi button{width:auto;flex:1;max-width:200px}
+@media(min-width:961px){
+#app:has(#editor:not([hidden])){height:100vh;grid-template-rows:100vh;overflow:hidden}
+#app:has(#editor:not([hidden])) #content{min-height:0}
+#editor{flex:1;min-height:0;max-width:none;grid-template-rows:minmax(0,1fr);align-items:stretch}
+#f.panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+#editor .view{position:static;min-height:0;overflow:auto;align-content:safe center}
+#editor canvas{max-height:calc(100vh - 230px)}
+}
+@media(max-width:960px){#editor .view{position:sticky;top:64px;z-index:4;padding:10px}#editor canvas{max-height:38vh}#editor .view p:not(#msg){display:none}#f .aksi{position:static}}
 </style>
 </head>
 <body>
