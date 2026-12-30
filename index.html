@@ -192,6 +192,8 @@ textarea{resize:vertical}
 <label>Label<input type="text" id="tag" value="" placeholder="mis. Pengumuman"></label><label>Judul baris 1<input type="text" id="t1" value="Saatnya" placeholder=""></label><label>Judul baris 2<input type="text" id="t2" value="Belajar &amp; Berkarya" placeholder=""></label><label>Keterangan<textarea id="sub" rows="2" placeholder="Tanggal, tempat, atau ajakan"></textarea></label><label>Rata teks<select id="al"><option value="center">Tengah</option><option value="left">Kiri</option></select></label><label>Huruf judul<select id="font"><option value="Caveat Brush">Tulisan tangan (Caveat Brush)</option><option value="Gochi Hand">Tulisan tangan (Gochi Hand)</option><option value="Nanum Pen Script">Tulisan tangan (Nanum Pen)</option><option value="300">Light</option><option value="400">Regular</option></select></label><label>Ukuran judul<input type="range" id="ts" min="70" max="200" step="1" value="128"></label><label>Posisi teks<input type="range" id="ty" min="35" max="88" step="1" value="68"></label>
 <h2>Kepala dan kaki</h2>
 <label>Ganti logo kiri<input type="file" id="logoL" accept="image/*"></label><label>Teks kecil kiri<input type="text" id="h1" value="" placeholder=""></label><label>Nama lembaga<input type="text" id="h2" value="" placeholder=""></label><label>Logo kanan<input type="file" id="logoR" accept="image/*"></label><label>Teks kanan atas<input type="text" id="r1" value="" placeholder=""></label><label>Teks kanan bawah<input type="text" id="r2" value="" placeholder=""></label><label>Slogan kecil kanan<input type="text" id="r3" value=""></label><label>Media sosial<input type="text" id="soc" value="@namaakun" placeholder=""></label><label>Website<input type="text" id="web" value="www.websiteanda.id" placeholder=""></label>
+<h2>Atur posisi dan ukuran</h2>
+<label>Ukuran logo kiri<input type="range" id="ls" min="50" max="180" step="1" value="100"></label><label>Logo kiri: geser mendatar<input type="range" id="lx" min="-50" max="300" step="1" value="0"></label><label>Logo kiri: geser tegak<input type="range" id="ly" min="-60" max="200" step="1" value="0"></label><label>Ukuran blok kanan<input type="range" id="rs" min="50" max="180" step="1" value="100"></label><label>Blok kanan: geser mendatar<input type="range" id="rx" min="-300" max="50" step="1" value="0"></label><label>Blok kanan: geser tegak<input type="range" id="ry" min="-60" max="200" step="1" value="0"></label><label>Ukuran footer<input type="range" id="fs" min="60" max="160" step="1" value="100"></label><label>Footer: jarak dari tepi samping<input type="range" id="fm" min="-40" max="160" step="1" value="0"></label><label>Footer: geser tegak<input type="range" id="fv" min="-200" max="40" step="1" value="0"></label>
 <h2>Warna dan efek</h2>
 <label>Warna utama<select id="col"><option value="#5c0f22">Burgundy</option><option value="#7e2a3c">Burgundy muda</option><option value="#2a070d">Burgundy pekat</option></select></label><label>Gelap bawah<input type="range" id="dark" min="0" max="100" step="1" value="80"></label><label>Cahaya samping<input type="range" id="glow" min="0" max="100" step="1" value="60"></label><label class="row"><input type="checkbox" id="deco" checked>Daun, burung, dan coretan kuas</label>
 <div class="aksi"><button type="button" class="alt" id="reset">Atur ulang</button><button type="button" id="push">Simpan template</button></div>
@@ -223,7 +225,7 @@ const LOGOS={"utama": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAvgAAAELCAM
 const brandFor=n=>/sofa|tk/i.test(n)?'tk':/smp/i.test(n)?'smp':/sd/i.test(n)?'sd':'utama';
 const brandImg=k=>{const i=new Image();i.onload=()=>draw();i.src=LOGOS[k];return i};
 let basma=brandImg('utama');img.logoL=basma;
-const KEEP=['size','lay','al','tag','sub','t1','t2','font','ts','ty','h1','h2','r1','r2','r3','soc','web','col','dark','glow','bri'];
+const KEEP=['size','lay','al','tag','sub','t1','t2','font','ts','ty','h1','h2','r1','r2','r3','ls','lx','ly','rs','rx','ry','fs','fm','fv','soc','web','col','dark','glow','bri'];
 function save(){}
 function rgba(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function grad(y0,y1,stops){const g=x.createLinearGradient(0,y0,0,y1);stops.forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,y0,1080,y1-y0)}
@@ -243,6 +245,7 @@ function bird(px,py,f){x.save();x.translate(px,py);x.scale(f,1);x.fillStyle='#fa
 function brush(cx,y,w){x.strokeStyle='#faf2e7';x.lineCap='round';
  for(let i=0;i<34;i++){const r=n=>((Math.sin((i+1)*n)*43758.5)%1+1)%1,dy=(i%17-8)*1.1+(i<17?0:26),a=cx-w/2+r(12.9)*w*.2+(i<17?30:0),b=cx+w/2-r(78.2)*w*.2-(i<17?0:40);
   x.lineWidth=1+r(3.7)*3;x.beginPath();x.moveTo(a,y+dy+22);x.quadraticCurveTo(cx,y+dy-4,b,y+dy-22);x.stroke()}}
+function at(ax,ay,s,dx,dy,fn){x.save();x.translate(ax+dx,ay+dy);x.scale(s/100,s/100);x.translate(-ax,-ay);fn();x.restore()}
 function draw(){
  chips();
  const H=+$('size').value;if(c.height!==H)c.height=H;
@@ -261,13 +264,17 @@ function draw(){
   if(lay==='panel'){const curve=y=>{x.beginPath();x.moveTo(0,y-70);x.quadraticCurveTo(540,y+70,1080,y-70)};
    curve(head);x.lineTo(1080,H);x.lineTo(0,H);x.fillStyle=col;x.fill();curve(head);x.strokeStyle='#cd9e0b';x.lineWidth=12;x.stroke()}
   else grad(H*.45,H,[[0,'rgba(42,7,13,0)'],[.6,`rgba(42,7,13,${d*.7})`],[1,`rgba(42,7,13,${d})`]])}
+ at(74,top,+$('ls').value,+$('lx').value,+$('ly').value,()=>{
  let lx=74;if(img.logoL)lx+=logo(img.logoL,74,top,440,112)+16;
  text($('h1').value,lx,top-11,23,400,500);text($('h2').value,lx,top+24,34,500,500);
+ });
+ at(1006,top,+$('rs').value,+$('rx').value,+$('ry').value,()=>{
  const r1=$('r1').value,r2=$('r2').value;x.font='500 25px "Hanken Grotesk",sans-serif';
- const rw=Math.min(310,Math.max(x.measureText(r1).width,x.measureText(r2).width)),rx=1006-rw;
- text(r1,rx,top-4,25,800,310);text(r2,rx,top+26,25,800,310);text($('r3').value,rx,top+48,14,400,310);
- if(r1||r2){x.fillStyle='#faf2e7';x.fillRect(rx-18,top-30,2,62)}
- if(img.logoR)logo(img.logoR,rx-36,top,110,66,true);
+ const rw=Math.min(310,Math.max(x.measureText(r1).width,x.measureText(r2).width)),edge=1006-rw;
+ text(r1,edge,top-4,25,800,310);text(r2,edge,top+26,25,800,310);text($('r3').value,edge,top+48,14,400,310);
+ if(r1||r2){x.fillStyle='#faf2e7';x.fillRect(edge-18,top-30,2,62)}
+ if(img.logoR)logo(img.logoR,edge-36,top,110,66,true);
+ });
  const px=left?74:540,al=left?'left':'center';
  if(tag){x.font='500 30px "Hanken Grotesk",sans-serif';const w=Math.min(800,x.measureText(tag).width)+48,y=ty-size-62;
   x.fillStyle='#faf2e7';x.beginPath();x.roundRect(left?74:540-w/2,y,w,54,27);x.fill();x.fillStyle='#5c0f22';x.textAlign='center';x.fillText(tag,left?74+w/2:540,y+38,w-48)}
@@ -280,10 +287,16 @@ function draw(){
   leaf(cx(w1)+w1/2+40,ty-size*.55,.6,1.1);leaf(Math.max(40,cx(w2)-w2/2-26),last+size*.23,-.4,.9);
   bird(Math.max(80,cx(w1)-w1/2-110),ty+size*.12,1);bird(Math.min(1000,cx(w1)+w1/2+120),ty+size*.1,-1)}
  lines.forEach((s,i)=>text(s,px,ty+Math.max(0,t.length-1)*size*1.12+76+i*46,34,400,932,al));x.restore();
-text($('soc').value,108,fy,28,400,420);text($('web').value,1006,fy,28,400,420,'right');
+ const fk=+$('fs').value,fm=+$('fm').value,fv=+$('fv').value;
+ at(74,fy,fk,fm,fv,()=>{
+ text($('soc').value,108,fy,28,400,420);
+ if($('soc').value){x.strokeStyle='#faf2e7';x.lineWidth=2.5;x.beginPath();x.roundRect(74,fy-21,23,23,7);x.moveTo(91,fy-9.5);x.arc(85.5,fy-9.5,5.5,0,7);x.stroke()}
+ });
+ at(1006,fy,fk,-fm,fv,()=>{
+ text($('web').value,1006,fy,28,400,420,'right');
  const ww=Math.min(420,x.measureText($('web').value).width);
  if($('web').value){x.strokeStyle='#faf2e7';x.lineWidth=2;const gx=1006-ww-30,gy=fy-10;x.beginPath();x.arc(gx,gy,12,0,7);x.moveTo(gx-12,gy);x.lineTo(gx+12,gy);x.moveTo(gx,gy-12);x.ellipse(gx,gy,5,12,0,-Math.PI/2,Math.PI*1.5);x.stroke()}
- if($('soc').value){x.strokeStyle='#faf2e7';x.lineWidth=2.5;x.beginPath();x.roundRect(74,fy-21,23,23,7);x.moveTo(91,fy-9.5);x.arc(85.5,fy-9.5,5.5,0,7);x.stroke()}
+ });
 }
 $('f').addEventListener('input',e=>{const t=e.target;
  if(t.id==='font'&&!+t.value)document.fonts.load(`100px "${t.value}"`).then(draw);
