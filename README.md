@@ -15,7 +15,6 @@ Beranda, kalender konten dan template per jenjang. HTML, CSS dan JavaScript bias
 | `js/dashboard/views.js` | Beranda, kalender, kelola jenjang, routing |
 | `js/dashboard/actions.js` | Dialog konten dan klik/submit |
 | `js/dashboard/konten.js`, `css/konten.css` | Modal tambah/edit konten |
-| `js/sidebar.js`, `css/sidebar.css` | Sidebar ciut/lebar |
 | `js/dashboard/auth.js` | Masuk dan keluar |
 | `js/sw-register.js` | Daftar service worker |
 | `assets/` | Logo |
