@@ -245,3 +245,10 @@ h3.telat{font-size:14px}
 #galeri p{text-align:center;border:1px dashed #cfa98f;border-radius:8px;padding:16px 8px}
 .pilih-gaya{display:none}
 }
+
+/* kolom template 75% lebih lebar (240 -> 420px), kartu dua lajur */
+@media(min-width:1101px) and (orientation:landscape){
+#editor{grid-template-columns:clamp(280px,20%,340px) minmax(0,1fr) clamp(260px,22vw,420px)}
+#galeri{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+#galeri h2,#galeri p{grid-column:1/-1}
+}
