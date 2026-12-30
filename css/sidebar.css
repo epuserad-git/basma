@@ -1,0 +1,16 @@
+#ciut{display:none}
+@media(min-width:721px){
+ #side{cursor:pointer;overflow-x:hidden}
+ #side #ciut{display:block;margin:0 0 -10px auto;width:34px;min-height:34px;padding:0;flex:none;box-shadow:none}
+ #app.ciut{grid-template-columns:64px minmax(0,1fr)}
+ #app.ciut #side.intip{width:232px;z-index:15;box-shadow:var(--s3)}
+ #app.ciut #side:not(.intip){width:64px;padding-inline:8px}
+ #app.ciut #side:not(.intip) #ciut{margin:0 auto -10px}
+ #app.ciut #side:not(.intip) .brand{content:url(../icon-192.png);width:40px;margin:0 auto;border-radius:8px}
+ #app.ciut #side:not(.intip) #nav>div{display:none}
+ #app.ciut #side:not(.intip) #nav>a{justify-content:center;gap:0;padding:9px 0;font-size:0;min-height:40px}
+ #app.ciut #side:not(.intip) #nav>a::before{content:attr(data-i);font-size:13px}
+ #app.ciut #side:not(.intip) #nav u{position:absolute;margin:24px 0 0}
+ #app.ciut #side:not(.intip) #logout{font-size:0;padding:8px 0}
+ #app.ciut #side:not(.intip) #logout::before{content:"↪";font-size:16px}
+}
