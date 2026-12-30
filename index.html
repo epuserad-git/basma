@@ -168,6 +168,16 @@ dialog{box-shadow:var(--s3)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #gate{background:#faf2e7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath id='d' fill='%23ddc3b2' fill-opacity='.35' d='M33 33C18 33 8 23 8 8C23 8 33 18 33 33ZM39 33C39 18 49 8 64 8C64 23 54 33 39 33ZM33 39C33 54 23 64 8 64C8 49 18 39 33 39ZM39 39C54 39 64 49 64 64C49 64 39 54 39 39Z'/%3E%3Ccircle cx='36' cy='36' r='3' fill='%23cd9e0b'/%3E%3C/svg%3E")}
 #gate form{border-radius:14px}
+#editor{grid-template-columns:340px minmax(0,1fr)}
+#f.panel{padding:0;gap:0}
+.grp{border-bottom:1px solid var(--line)}.grp summary{padding:14px 18px;font-size:14px;color:var(--fg)}.grp>div{display:grid;gap:12px;padding:0 18px 18px}
+textarea{resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{width:auto;flex:1;padding:7px 8px;font-size:12px;background:#fff;color:var(--fg);border-color:#ddc3b2;box-shadow:none}
+.chips button:hover{background:#faf2e7}.chips button[aria-pressed=true]{background:#5c0f22;color:#fff;border-color:#5c0f22}
+.aksi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}.aksi button{width:auto;flex:1;max-width:200px}
+#f .aksi{position:sticky;bottom:0;background:#fff;padding:12px 18px;border-radius:0 0 12px 12px}
+@media(max-width:960px){#editor{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -183,37 +193,17 @@ dialog{box-shadow:var(--s3)}
 <div id="view"></div>
 <main id="editor" hidden>
 <form class="panel" id="f">
-<label>Foto<input type="file" id="photo" accept="image/*"></label>
-<label>Ukuran<select id="size"><option value="1350">Feed 4:5</option><option value="1080">Persegi 1:1</option><option value="1920">Story 9:16</option></select></label>
-<label>Perbesar foto<input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label>
-<h2>Judul</h2>
-<label>Baris 1<input type="text" id="t1" value="Saatnya"></label>
-<label>Baris 2<input type="text" id="t2" value="Belajar &amp; Berkarya"></label>
-<label>Tebal judul<select id="font"><option value="300">Hanken Grotesk Light</option><option value="400">Hanken Grotesk Regular</option></select></label>
-<label>Ukuran judul<input type="range" id="ts" min="70" max="200" value="104"></label>
-<label>Posisi judul<input type="range" id="ty" min="35" max="88" value="68"></label>
-<h2>Kepala</h2>
-<label>Logo kiri<input type="file" id="logoL" accept="image/*"></label>
-<label>Teks kecil kiri<input type="text" id="h1" value=""></label>
-<label>Nama lembaga<input type="text" id="h2" value=""></label>
-<label>Logo kanan<input type="file" id="logoR" accept="image/*"></label>
-<label>Teks kanan atas<input type="text" id="r1" value=""></label>
-<label>Teks kanan bawah<input type="text" id="r2" value=""></label>
-<h2>Kaki</h2>
-<label>Media sosial<input type="text" id="soc" value="@namaakun"></label>
-<label>Website<input type="text" id="web" value="www.websiteanda.id"></label>
-<h2>Gaya</h2>
-<label>Warna atas<input type="color" id="col" value="#5c0f22"></label>
-<label>Gelap bawah<input type="range" id="dark" min="0" max="100" value="80"></label>
-<label>Cahaya samping<input type="range" id="glow" min="0" max="100" value="20"></label>
-<label>Kecerahan foto<input type="range" id="bri" min="80" max="130" value="105"></label>
-<label class="row"><input type="checkbox" id="deco" checked>Potongan senyum di tepi</label>
-<button type="button" id="push">Simpan template jenjang ini</button>
+<details class="grp" open><summary>Tata letak</summary><div><label>Ukuran<select id="size" data-chips><option value="1350">Feed 4:5</option><option value="1080">Persegi</option><option value="1920">Story</option></select></label><label>Gaya<select id="lay" data-chips><option value="foto">Foto penuh</option><option value="panel">Panel senyum</option><option value="lengkung">Jendela lengkung</option></select></label></div></details>
+<details class="grp" open><summary>Foto</summary><div><label>Pilih, seret, atau tempel foto<input type="file" id="photo" accept="image/*"></label><label>Perbesar<input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label><label>Kecerahan<input type="range" id="bri" min="80" max="130" step="1" value="105"></label><button type="button" class="alt" id="center">Pusatkan foto</button></div></details>
+<details class="grp" open><summary>Teks</summary><div><label>Label<input type="text" id="tag" value="" placeholder="mis. Pengumuman"></label><label>Judul baris 1<input type="text" id="t1" value="Saatnya" placeholder=""></label><label>Judul baris 2<input type="text" id="t2" value="Belajar &amp; Berkarya" placeholder=""></label><label>Keterangan<textarea id="sub" rows="2" placeholder="Tanggal, tempat, atau ajakan"></textarea></label><label>Rata teks<select id="al" data-chips><option value="center">Tengah</option><option value="left">Kiri</option></select></label><label>Tebal judul<select id="font" data-chips><option value="300">Light</option><option value="400">Regular</option></select></label><label>Ukuran judul<input type="range" id="ts" min="60" max="180" step="1" value="104"></label><label>Posisi teks<input type="range" id="ty" min="35" max="88" step="1" value="68"></label></div></details>
+<details class="grp"><summary>Kepala dan kaki</summary><div><label>Ganti logo kiri<input type="file" id="logoL" accept="image/*"></label><label>Teks kecil kiri<input type="text" id="h1" value="" placeholder=""></label><label>Nama lembaga<input type="text" id="h2" value="" placeholder=""></label><label>Logo kanan<input type="file" id="logoR" accept="image/*"></label><label>Teks kanan atas<input type="text" id="r1" value="" placeholder=""></label><label>Teks kanan bawah<input type="text" id="r2" value="" placeholder=""></label><label>Media sosial<input type="text" id="soc" value="@namaakun" placeholder=""></label><label>Website<input type="text" id="web" value="www.websiteanda.id" placeholder=""></label></div></details>
+<details class="grp"><summary>Warna dan efek</summary><div><label>Warna utama<select id="col" data-chips><option value="#5c0f22">Burgundy</option><option value="#7e2a3c">Burgundy muda</option><option value="#2a070d">Burgundy pekat</option></select></label><label>Gelap bawah<input type="range" id="dark" min="0" max="100" step="1" value="80"></label><label>Cahaya samping<input type="range" id="glow" min="0" max="100" step="1" value="20"></label><label class="row"><input type="checkbox" id="deco" checked>Potongan senyum di tepi</label></div></details>
+<div class="aksi"><button type="button" class="alt" id="reset">Atur ulang</button><button type="button" id="push">Simpan template</button></div>
 </form>
 <div class="view">
 <canvas id="c" width="1080" height="1350" aria-label="Pratinjau desain"></canvas>
-<p>Geser gambar untuk mengatur posisi foto.</p>
-<button id="dl" type="button">Unduh PNG</button>
+<p>Geser untuk mengatur foto, gulir untuk memperbesar.</p>
+<div class="aksi"><button id="dl" type="button">Unduh PNG</button><button id="jpg" type="button" class="alt">Unduh JPG</button><button id="copy" type="button" class="alt">Salin</button><button id="share" type="button" class="alt" hidden>Bagikan</button></div>
 <p id="msg" role="status"></p>
 </div>
 </main>
@@ -237,38 +227,52 @@ const LOGOS={"utama": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAvgAAAELCAM
 const brandFor=n=>/sofa|tk/i.test(n)?'tk':/smp/i.test(n)?'smp':/sd/i.test(n)?'sd':'utama';
 const brandImg=k=>{const i=new Image();i.onload=()=>draw();i.src=LOGOS[k];return i};
 let basma=brandImg('utama');img.logoL=basma;
-const KEEP=['size','t1','t2','font','ts','ty','h1','h2','r1','r2','soc','web','col','dark','glow','bri'];
+const KEEP=['size','lay','al','tag','sub','t1','t2','font','ts','ty','h1','h2','r1','r2','soc','web','col','dark','glow','bri'];
 function save(){}
 function rgba(h,a){const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function grad(y0,y1,stops){const g=x.createLinearGradient(0,y0,0,y1);stops.forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,y0,1080,y1-y0)}
 function text(t,px,py,size,weight,max,align='left'){x.font=`${weight} ${size}px "Hanken Grotesk",sans-serif`;x.textAlign=align;x.fillStyle='#faf2e7';x.fillText(t,px,py,max)}
 function logo(i,px,py,mw,mh,right){const s=Math.min(mw/i.width,mh/i.height),w=i.width*s;x.drawImage(i,right?px-w:px,py-i.height*s/2,w,i.height*s);return w}
 function smile(cx,cy,r){x.fillStyle='#cd9e0b';x.beginPath();x.moveTo(cx-r,cy);x.bezierCurveTo(cx-r*.8,cy+r*1.25,cx+r*.8,cy+r*1.25,cx+r,cy);x.bezierCurveTo(cx+r*.6,cy+r*.75,cx-r*.6,cy+r*.75,cx-r,cy);x.fill();x.beginPath();x.arc(cx,cy+r*1.25,r*.12,0,7);x.fill()}
+function fit(t,size,w,max){do x.font=`${w} ${size}px "Hanken Grotesk",sans-serif`;while(x.measureText(t).width>max&&--size>24);return size}
+function wrap(t,max){const out=[];t.split('\n').forEach(p=>{let l='';p.split(' ').forEach(k=>{const n=l?l+' '+k:k;if(l&&x.measureText(n).width>max){out.push(l);l=k}else l=n});out.push(l)});return out.slice(0,4)}
+function photo(bx,by,bw,bh){const p=img.photo;
+ if(!p){x.fillStyle='#7e2a3c';x.fillRect(bx,by,bw,bh);text('Pilih foto untuk mulai',540,by+bh*.42,40,400,900,'center');return}
+ const s=Math.max(bw/p.width,bh/p.height)*$('zoom').value,w=p.width*s,h=p.height*s;
+ off.x=Math.max(-(w-bw)/2,Math.min((w-bw)/2,off.x));off.y=Math.max(-(h-bh)/2,Math.min((h-bh)/2,off.y));
+ x.filter=`brightness(${$('bri').value}%) saturate(108%)`;x.drawImage(p,bx+(bw-w)/2+off.x,by+(bh-h)/2+off.y,w,h);x.filter='none'}
 function draw(){
+ chips();
  const H=+$('size').value;if(c.height!==H)c.height=H;
- x.clearRect(0,0,1080,H);
- const p=img.photo;
- if(p){const s=Math.max(1080/p.width,H/p.height)*$('zoom').value,w=p.width*s,h=p.height*s;
-  off.x=Math.max(-(w-1080)/2,Math.min((w-1080)/2,off.x));off.y=Math.max(-(h-H)/2,Math.min((h-H)/2,off.y));
-  x.filter=`brightness(${$('bri').value}%) saturate(108%)`;x.drawImage(p,(1080-w)/2+off.x,(H-h)/2+off.y,w,h);x.filter='none'}
- else{grad(0,H,[[0,'#7e2a3c'],[1,'#2a070d']]);text('Pilih foto untuk mulai',540,H*.42,40,500,900,'center')}
- const col=$('col').value,d=$('dark').value/100,g=$('glow').value/100;
- grad(0,H*.42,[[0,rgba(col,1)],[.3,rgba(col,.72)],[1,rgba(col,0)]]);
- [[1080,H*.27,460],[0,H*.7,420]].forEach(([px,py,r])=>{const q=x.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,`rgba(250,242,231,${g})`);q.addColorStop(1,'rgba(250,242,231,0)');x.fillStyle=q;x.fillRect(0,0,1080,H)});
- grad(H*.52,H,[[0,'rgba(42,7,13,0)'],[.6,`rgba(42,7,13,${d*.65})`],[1,`rgba(42,7,13,${d})`]]);
- const top=H===1920?170:76;x.textBaseline='alphabetic';
+ const lay=$('lay').value,col=$('col').value,d=$('dark').value/100,g=$('glow').value/100,left=$('al').value==='left';
+ const top=H===1920?170:76,fy=H-(H===1920?150:48),wt=$('font').value||300,tag=$('tag').value.trim(),sub=$('sub').value.trim();
+ const t=[$('t1').value,$('t2').value].filter(Boolean),ts=+$('ts').value,size=Math.min(ts,...t.map(s=>fit(s,ts,wt,932)));
+ x.font='400 34px "Hanken Grotesk",sans-serif';const lines=sub?wrap(sub,880):[];
+ const below=Math.max(0,t.length-1)*size*1.12+(lines.length?lines.length*46+36:0);
+ const ty=Math.min(H*$('ty').value/100,fy-70-below),head=ty-size-(tag?90:20);
+ x.clearRect(0,0,1080,H);x.textBaseline='alphabetic';
+ if(lay==='lengkung'){x.fillStyle=col;x.fillRect(0,0,1080,H);
+  const y0=top+90,bh=Math.max(240,head-y0-30);x.save();x.beginPath();x.roundRect(74,y0,932,bh,[Math.min(466,bh*.55),Math.min(466,bh*.55),24,24]);x.clip();photo(74,y0,932,bh);x.restore()}
+ else{photo(0,0,1080,H);
+  grad(0,H*.34,[[0,rgba(col,.95)],[.4,rgba(col,.65)],[1,rgba(col,0)]]);
+  [[1080,H*.27,460],[0,H*.7,420]].forEach(([px,py,r])=>{const q=x.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,`rgba(250,242,231,${g})`);q.addColorStop(1,'rgba(250,242,231,0)');x.fillStyle=q;x.fillRect(0,0,1080,H)});
+  if(lay==='panel'){const curve=y=>{x.beginPath();x.moveTo(0,y-70);x.quadraticCurveTo(540,y+70,1080,y-70)};
+   curve(head);x.lineTo(1080,H);x.lineTo(0,H);x.fillStyle=col;x.fill();curve(head);x.strokeStyle='#cd9e0b';x.lineWidth=12;x.stroke()}
+  else grad(H*.45,H,[[0,'rgba(42,7,13,0)'],[.6,`rgba(42,7,13,${d*.7})`],[1,`rgba(42,7,13,${d})`]])}
  let lx=74;if(img.logoL)lx+=logo(img.logoL,74,top,440,112)+16;
- text($('h1').value,lx,top-11,23,500,500);text($('h2').value,lx,top+24,34,800,500);
- const r1=$('r1').value,r2=$('r2').value;x.font='800 25px "Hanken Grotesk",sans-serif';
+ text($('h1').value,lx,top-11,23,400,500);text($('h2').value,lx,top+24,34,500,500);
+ const r1=$('r1').value,r2=$('r2').value;x.font='500 25px "Hanken Grotesk",sans-serif';
  const rw=Math.min(310,Math.max(x.measureText(r1).width,x.measureText(r2).width)),rx=1006-rw;
- text(r1,rx,top-4,25,800,310);text(r2,rx,top+26,25,800,310);
- if(r1||r2){x.fillStyle='#faf2e7';x.fillRect(rx-18,top-30,2,62)}
+ text(r1,rx,top-4,25,500,310);text(r2,rx,top+26,25,500,310);
  if(img.logoR)logo(img.logoR,rx-36,top,110,66,true);
- const size=+$('ts').value,ty=H*$('ty').value/100,f=`${$('font').value||300} ${size}px "Hanken Grotesk",sans-serif`;
- x.save();x.font=f;x.textAlign='center';x.fillStyle='#faf2e7';x.shadowColor='rgba(42,7,13,.55)';x.shadowBlur=18;x.shadowOffsetY=4;
- x.fillText($('t1').value,540,ty,940);x.fillText($('t2').value,540,ty+size*1.12,940);x.restore();
- if($('deco').checked)smile(1045,H*.34,170);
- const fy=H-(H===1920?150:48);text($('soc').value,108,fy,28,400,420);text($('web').value,1006,fy,28,400,420,'right');
+ const px=left?74:540,al=left?'left':'center';
+ if(tag){x.font='500 30px "Hanken Grotesk",sans-serif';const w=Math.min(800,x.measureText(tag).width)+48,y=ty-size-62;
+  x.fillStyle='#faf2e7';x.beginPath();x.roundRect(left?74:540-w/2,y,w,54,27);x.fill();x.fillStyle='#5c0f22';x.textAlign='center';x.fillText(tag,left?74+w/2:540,y+38,w-48)}
+ x.save();x.shadowColor='rgba(42,7,13,.55)';x.shadowBlur=lay==='foto'?18:0;
+ t.forEach((s,i)=>text(s,px,ty+i*size*1.12,size,wt,932,al));
+ lines.forEach((s,i)=>text(s,px,ty+Math.max(0,t.length-1)*size*1.12+76+i*46,34,400,932,al));x.restore();
+ if($('deco').checked&&lay==='foto')smile(1045,H*.34,170);
+text($('soc').value,108,fy,28,400,420);text($('web').value,1006,fy,28,400,420,'right');
  const ww=Math.min(420,x.measureText($('web').value).width);
  if($('web').value){x.strokeStyle='#faf2e7';x.lineWidth=2;const gx=1006-ww-30,gy=fy-10;x.beginPath();x.arc(gx,gy,12,0,7);x.moveTo(gx-12,gy);x.lineTo(gx+12,gy);x.moveTo(gx,gy-12);x.ellipse(gx,gy,5,12,0,-Math.PI/2,Math.PI*1.5);x.stroke()}
  if($('soc').value){x.strokeStyle='#faf2e7';x.lineWidth=2.5;x.beginPath();x.roundRect(74,fy-21,23,23,7);x.moveTo(91,fy-9.5);x.arc(85.5,fy-9.5,5.5,0,7);x.stroke()}
@@ -278,18 +282,34 @@ $('f').addEventListener('input',e=>{const t=e.target;
   i.onload=()=>{img[t.id]=i;if(t.id!=='photo')logoData[t.id]=shrink(i);if(t.id==='photo'){off.x=off.y=0;$('zoom').value=1}$('msg').textContent='';draw()};
   i.onerror=()=>{$('msg').textContent='Gambar tidak bisa dibuka. Gunakan JPG atau PNG.'};i.src=u;return}
   save();draw()});
+function chips(){document.querySelectorAll('[data-chips]').forEach(s=>{let b=s.nextElementSibling;
+ if(!b){b=document.createElement('span');b.className='chips';s.after(b);s.hidden=true;
+  [...s.options].forEach(o=>{const k=document.createElement('button');k.type='button';k.textContent=o.text;k.value=o.value;k.onclick=e=>{e.preventDefault();s.value=o.value;draw()};b.append(k)})}
+ [...b.children].forEach(k=>k.setAttribute('aria-pressed',k.value===s.value))})}
+function setPhoto(file){if(!file||!file.type.startsWith('image/'))return;const i=new Image();
+ i.onload=()=>{img.photo=i;off.x=off.y=0;$('zoom').value=1;$('msg').textContent='';draw()};i.onerror=()=>{$('msg').textContent='Gambar tidak bisa dibuka. Gunakan JPG atau PNG.'};i.src=URL.createObjectURL(file)}
+const pv=c.parentElement;pv.ondragover=e=>e.preventDefault();pv.ondrop=e=>{e.preventDefault();setPhoto(e.dataTransfer.files[0])};
+addEventListener('paste',e=>{const f=e.clipboardData.files[0];if(f&&!$('editor').hidden)setPhoto(f)});
+c.addEventListener('wheel',e=>{if(!img.photo)return;e.preventDefault();$('zoom').value=+$('zoom').value-e.deltaY*.001;draw()},{passive:false});
+$('center').onclick=()=>{off.x=off.y=0;$('zoom').value=1;draw()};
+$('reset').onclick=()=>{KEEP.forEach(k=>{if(k!=='size')$(k).value=DEFAULT.fields[k]});$('deco').checked=true;draw();$('msg').textContent='Teks dan gaya kembali ke awal. Template tersimpan tidak berubah.'};
+const blobOf=type=>new Promise(r=>c.toBlob(r,type,.92));
+const nama=ext=>(($('t1').value+' '+$('t2').value).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'desain')+'.'+ext;
+async function unduh(type,ext){if(!img.photo){$('msg').textContent='Pilih foto dulu.';return}
+ const blob=await blobOf(type);if(!blob){$('msg').textContent='Gambar belum tersimpan. Coba lagi.';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama(ext);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('msg').textContent='Gambar diunduh.'}
+$('jpg').onclick=()=>unduh('image/jpeg','jpg');
+$('copy').onclick=async()=>{if(!img.photo){$('msg').textContent='Pilih foto dulu.';return}
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':blobOf('image/png')})]);$('msg').textContent='Gambar disalin.'}catch(e){$('msg').textContent='Browser menolak menyalin. Pakai Unduh PNG.'}};
+if(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]})){$('share').hidden=false;
+ $('share').onclick=async()=>{if(!img.photo){$('msg').textContent='Pilih foto dulu.';return}
+  try{await navigator.share({files:[new File([await blobOf('image/png')],nama('png'),{type:'image/png'})]})}catch(e){}}}
 $('f').addEventListener('submit',e=>e.preventDefault());
 let last=null;
 c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};
 c.onpointermove=e=>{if(!last||!img.photo)return;const b=c.getBoundingClientRect(),k=1080/b.width;off.x+=(e.clientX-last.clientX)*k;off.y+=(e.clientY-last.clientY)*k;last=e;draw()};
 c.onpointerup=c.onpointercancel=()=>last=null;
-$('dl').onclick=()=>{
- if(!img.photo){$('msg').textContent='Pilih foto dulu.';return}
- c.toBlob(blob=>{const filename='desain-'+Date.now()+'.png';
-  if(!blob){$('msg').textContent='Gambar belum tersimpan. Coba lagi.';return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('msg').textContent='Gambar diunduh.'
- },'image/png')};
+$('dl').onclick=()=>unduh('image/png','png');
 draw();
 Promise.all(['300 100px "Hanken Grotesk"','500 30px "Hanken Grotesk"','800 30px "Hanken Grotesk"','400 30px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(draw,draw);
 
@@ -329,7 +349,7 @@ let loaded=null;
 function useTemplate(j){
  if(loaded===j.id)return;loaded=j.id;
  const t=j.template||{},f={...DEFAULT.fields,...t.fields};
- KEEP.forEach(k=>$(k).value=f[k]);$('deco').checked=t.deco??true;if(!$('font').value)$('font').value='300';
+ KEEP.forEach(k=>$(k).value=f[k]);$('deco').checked=t.deco??true;['font','col','lay','al'].forEach(k=>{if(!$(k).value)$(k).value=DEFAULT.fields[k]});
  $('f').querySelectorAll('input[type=file]').forEach(i=>i.value='');$('zoom').value=1;off.x=off.y=0;
  delete img.photo;delete img.logoR;basma=brandImg(brandFor(j.nama));img.logoL=basma;delete logoData.logoL;delete logoData.logoR;
  ['logoL','logoR'].forEach(id=>{const src=t[id];if(typeof src!=='string'||!src.startsWith('data:image/'))return;
