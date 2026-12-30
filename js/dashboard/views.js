@@ -1,13 +1,18 @@
 // --- tampilan ---
 const item=(k,showJ)=>{const j=J.find(x=>x.id===k.jenjang_id)||{};return`<button class="item" data-edit="${esc(k.id)}" style="--c:${color(j.warna)}"><span><b>${esc(k.judul)}</b><small>${nice(k.tanggal)} · ${esc(k.platform)}${showJ?' · '+esc(j.nama):''}</small></span><em data-s="${esc(k.status)}">${esc(k.status)}</em></button>`};
 function home(){
- const m=iso(new Date()).slice(0,7),now=iso(new Date());
- const next=K.filter(k=>k.tanggal>=now&&k.status!=='Terbit').sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).slice(0,10);
- const late=K.filter(k=>k.tanggal<now&&k.status!=='Terbit');
- return`<div class="cards">${J.map(j=>{const a=K.filter(k=>k.jenjang_id===j.id&&k.tanggal.startsWith(m));
-  return`<a class="card" href="#j/${esc(j.id)}/kalender" style="--c:${color(j.warna)}"><h3>${esc(j.nama)}</h3><strong>${a.length}</strong> konten bulan ini<small>${STATUS.map(s=>`<span>${s} ${a.filter(k=>k.status===s).length}</span>`).join('')}</small></a>`}).join('')}</div>
- ${late.length?`<h3 class="telat">Lewat jadwal, belum terbit (${late.length})</h3>${late.map(k=>item(k,1)).join('')}`:''}
- <h3>Jadwal terdekat</h3>${next.map(k=>item(k,1)).join('')||'<p class="empty">Belum ada jadwal. Buka kalender salah satu jenjang untuk menambah konten.</p>'}`}
+ const hari=new Date(),now=iso(hari),m=now.slice(0,7),urut=(a,b)=>a.tanggal.localeCompare(b.tanggal);
+ const open=K.filter(k=>k.status!=='Terbit').sort(urut),late=open.filter(k=>k.tanggal<now),next=open.filter(k=>k.tanggal>=now).slice(0,10),soon=M.filter(x=>x.tanggal>=now).sort(urut).slice(0,6);
+ const week=[0,1,2,3,4,5,6].map(i=>{const d=new Date(hari.getFullYear(),hari.getMonth(),hari.getDate()+i),t=iso(d),a=K.filter(k=>k.tanggal===t);
+  return`<div class="hr${i?'':' kini'}"><b>${d.toLocaleDateString('id-ID',{weekday:'short'})} <strong>${d.getDate()}</strong></b>${M.filter(x=>x.tanggal===t).map(x=>`<span class="hari">${esc(x.nama)}</span>`).join('')}${a.map(k=>`<button class="chip" data-edit="${esc(k.id)}" style="--c:${color((J.find(j=>j.id===k.jenjang_id)||{}).warna)}">${esc(k.judul)}</button>`).join('')}${a.length?'':'<small>Kosong</small>'}</div>`}).join('');
+ const cards=J.map(j=>{const a=K.filter(k=>k.jenjang_id===j.id&&k.tanggal.startsWith(m)),n=s=>a.filter(k=>k.status===s).length;
+  return`<div class="card" style="--c:${color(j.warna)}"><h3><a href="#j/${esc(j.id)}/kalender">${esc(j.nama)}</a></h3><strong>${a.length}</strong> konten bulan ini
+  <div class="alur" aria-hidden="true">${STATUS.map(s=>n(s)?`<i data-s="${s}" style="flex:${n(s)}"></i>`:'').join('')}</div><small>${STATUS.map(s=>`<span>${s} ${n(s)}</span>`).join('')}</small>
+  <div class="cepat"><button data-new="${esc(j.id)}">+ Konten</button><a href="#j/${esc(j.id)}/template">Buat desain</a></div></div>`}).join('');
+ return`<div class="cards">${cards}</div><section class="kotak"><h3>7 hari ke depan</h3><div class="minggu">${week}</div></section>
+ <div class="split"><div class="utama">${late.length?`<section class="kotak"><h3 class="telat">Lewat jadwal, belum terbit (${late.length})</h3>${late.map(k=>item(k,1)).join('')}</section>`:''}
+ <section class="kotak"><h3>Jadwal terdekat</h3>${next.map(k=>item(k,1)).join('')||'<p class="empty">Belum ada jadwal. Tekan “+ Konten” pada kartu jenjang untuk mulai.</p>'}</section></div>
+ <aside class="samping"><section><h3>Momen penting</h3>${soon.map(x=>`<div class="momen"><span><b>${esc(x.nama)}</b><small>${nice(x.tanggal)}</small></span></div>`).join('')||'<p>Belum ada momen mendatang. Tambahkan lewat kalender jenjang.</p>'}</section></aside></div>`}
 function calendar(j){
  const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(month.getDay()+6)%7,list=K.filter(k=>k.jenjang_id===j.id&&k.tanggal.startsWith(iso(month).slice(0,7))).sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
  let cells=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat(lead);

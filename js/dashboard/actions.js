@@ -3,6 +3,8 @@ function edit(k){const f=$('kform');f.reset();
  for(const n of['id','jenjang_id','tanggal','judul','platform','status','caption'])f.elements[n].value=k[n]??f.elements[n].value;
  f.elements.id.value=k.id||'';$('kdel').hidden=$('kdesign').hidden=!k.id;$('dlg').showModal()}
 $('view').onclick=async e=>{
+ const nw=e.target.closest('[data-new]');
+ if(nw)return edit({jenjang_id:nw.dataset.new,tanggal:iso(new Date()),platform:'Instagram',status:'Ide'});
  const mm=e.target.closest('[data-momen]'),dm=e.target.closest('[data-delm]');
  if(mm){const x=M.find(m=>m.id===mm.dataset.momen);return edit({jenjang_id:cur.id,tanggal:x.tanggal,judul:x.nama,platform:'Instagram',status:'Ide'})}
  if(dm){if(confirm('Hapus momen ini untuk semua jenjang?')&&await del(dm.dataset.delm,'momen'))route();return}
