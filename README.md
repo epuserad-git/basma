@@ -17,6 +17,6 @@ Web app untuk membuat gambar media sosial dari foto. Satu file HTML, tanpa build
 1. **SQL Editor**: jalankan isi `supabase.sql`.
 2. **Authentication > Users > Add user**: buat akun admin (centang Auto Confirm).
 3. **SQL Editor**: jalankan perintah `insert` di bagian bawah `supabase.sql` dengan email admin.
-4. Isi `SUPABASE_URL` dan `SUPABASE_KEY` (anon/publishable) di `index.html`, lalu unggah ulang.
+4. `SUPABASE_URL` dan `SUPABASE_KEY` sudah terisi di `index.html`. Unggah ulang file itu.
 
 Template yang disimpan (teks, warna, logo) bisa dibaca publik. Hanya admin yang bisa mengubahnya. Foto tidak disimpan.
