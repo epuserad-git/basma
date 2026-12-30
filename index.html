@@ -217,12 +217,12 @@ textarea{resize:vertical}
 <h2>Teks</h2>
 <label>Label<input type="text" id="tag" value="" placeholder="mis. Pengumuman"></label><label>Judul baris 1<input type="text" id="t1" value="Saatnya" placeholder=""></label><label>Judul baris 2<input type="text" id="t2" value="Belajar &amp; Berkarya" placeholder=""></label><label>Keterangan<textarea id="sub" rows="2" placeholder="Tanggal, tempat, atau ajakan"></textarea></label><label>Rata teks<select id="al"><option value="center">Tengah</option><option value="left">Kiri</option></select></label><label>Huruf judul<select id="font"><option value="Caveat Brush">Tulisan tangan (Caveat Brush)</option><option value="Gochi Hand">Tulisan tangan (Gochi Hand)</option><option value="Nanum Pen Script">Tulisan tangan (Nanum Pen)</option><option value="300">Light</option><option value="400">Regular</option></select></label><label>Ukuran judul<input type="range" id="ts" min="70" max="200" step="1" value="128"></label><label>Posisi teks<input type="range" id="ty" min="35" max="88" step="1" value="68"></label>
 <h2>Kepala dan kaki</h2>
-<label>Ganti logo kiri<input type="file" id="logoL" accept="image/*"></label><label>Teks kecil kiri<input type="text" id="h1" value="" placeholder=""></label><label>Nama lembaga<input type="text" id="h2" value="" placeholder=""></label><label>Logo kanan<input type="file" id="logoR" accept="image/*"></label><label>Teks kanan atas<input type="text" id="r1" value="" placeholder=""></label><label>Teks kanan bawah<input type="text" id="r2" value="" placeholder=""></label><label>Slogan kecil kanan<input type="text" id="r3" value=""></label><label>Media sosial<input type="text" id="soc" value="@namaakun" placeholder=""></label><label>Website<input type="text" id="web" value="www.websiteanda.id" placeholder=""></label>
+<label>Ganti logo kiri<input type="file" id="logoL" accept="image/*"></label><label>Teks kecil kiri<input type="text" id="h1" value="" placeholder=""></label><label>Nama lembaga<input type="text" id="h2" value="" placeholder=""></label><label>Logo kanan<input type="file" id="logoR" accept="image/*"></label><button type="button" class="alt" id="logoasal">Kembalikan logo bawaan</button><label>Teks kanan atas<input type="text" id="r1" value="" placeholder=""></label><label>Teks kanan bawah<input type="text" id="r2" value="" placeholder=""></label><label>Slogan kecil kanan<input type="text" id="r3" value=""></label><label>Media sosial<input type="text" id="soc" value="@namaakun" placeholder=""></label><label>Website<input type="text" id="web" value="www.websiteanda.id" placeholder=""></label>
 <h2>Atur posisi dan ukuran</h2>
 <label>Ukuran logo kiri<input type="range" id="ls" min="50" max="180" step="1" value="100"></label><label>Logo kiri: geser mendatar<input type="range" id="lx" min="-50" max="300" step="1" value="0"></label><label>Logo kiri: geser tegak<input type="range" id="ly" min="-60" max="200" step="1" value="0"></label><label>Ukuran blok kanan<input type="range" id="rs" min="50" max="180" step="1" value="100"></label><label>Blok kanan: geser mendatar<input type="range" id="rx" min="-300" max="50" step="1" value="0"></label><label>Blok kanan: geser tegak<input type="range" id="ry" min="-60" max="200" step="1" value="0"></label><label>Ukuran footer<input type="range" id="fs" min="60" max="160" step="1" value="100"></label><label>Footer: jarak dari tepi samping<input type="range" id="fm" min="-40" max="160" step="1" value="0"></label><label>Footer: geser tegak<input type="range" id="fv" min="-200" max="40" step="1" value="0"></label>
 <h2>Warna dan efek</h2>
 <label>Warna utama<select id="col"><option value="#5c0f22">Burgundy</option><option value="#7e2a3c">Burgundy muda</option><option value="#2a070d">Burgundy pekat</option></select></label><label>Gelap bawah<input type="range" id="dark" min="0" max="100" step="1" value="80"></label><label>Cahaya samping<input type="range" id="glow" min="0" max="100" step="1" value="60"></label><label class="row"><input type="checkbox" id="deco" checked>Daun, burung, dan coretan kuas</label>
-<div class="aksi"><button type="button" class="alt" id="reset">Atur ulang</button><button type="button" id="push">Simpan template</button></div>
+<div class="aksi"><button type="button" class="alt" id="reset">Atur ulang</button><button type="button" id="push">Simpan sekarang</button></div>
 </form>
 <div class="view">
 <canvas id="c" width="1080" height="1350" aria-label="Pratinjau desain"></canvas>
@@ -327,7 +327,7 @@ function draw(){
 $('f').addEventListener('input',e=>{const t=e.target;
  if(t.id==='font'&&!+t.value)document.fonts.load(`100px "${t.value}"`).then(draw);
  if(t.type==='file'){const file=t.files[0];if(!file)return;if(t.id==='photo'){setPhoto(file);return}const i=new Image(),u=URL.createObjectURL(file);
-  i.onload=()=>{img[t.id]=i;if(t.id!=='photo')logoData[t.id]=shrink(i);if(t.id==='photo'){off.x=off.y=0;$('zoom').value=1}$('msg').textContent='';draw()};
+  i.onload=()=>{img[t.id]=i;if(t.id!=='photo'){logoData[t.id]=shrink(i);simpan()}if(t.id==='photo'){off.x=off.y=0;$('zoom').value=1}$('msg').textContent='';draw()};
   i.onerror=()=>{$('msg').textContent='Gambar tidak bisa dibuka. Gunakan JPG atau PNG.'};i.src=u;return}
   save();draw()});
 function chips(){document.querySelectorAll('[data-chips]').forEach(s=>{let b=s.nextElementSibling;
@@ -350,7 +350,7 @@ c.addEventListener('wheel',e=>{if(!img.photo)return;e.preventDefault();$('zoom')
 $('center').onclick=()=>{off.x=off.y=0;$('zoom').value=1;draw();ingat()};
 $('zoom').addEventListener('change',ingat);
 $('hapus').onclick=()=>{clearTimeout(fotoTimer);foto=null;delete img.photo;$('photo').value='';draw();idb('readwrite',s=>s.delete(loaded)).catch(()=>{})};
-$('reset').onclick=()=>{KEEP.forEach(k=>{if(k!=='size')$(k).value=DEFAULT.fields[k]});$('deco').checked=true;draw();$('msg').textContent='Teks dan gaya kembali ke awal. Template tersimpan tidak berubah.'};
+$('reset').onclick=()=>{if(!confirm('Atur ulang teks dan gaya jenjang ini ke awal? Logo unggahan tetap.'))return;KEEP.forEach(k=>{if(k!=='size')$(k).value=DEFAULT.fields[k]});$('deco').checked=true;draw();$('msg').textContent='Teks dan gaya kembali ke awal.';simpan();void ''};
 const blobOf=type=>new Promise(r=>c.toBlob(r,type,.92));
 const nama=ext=>(($('t1').value+' '+$('t2').value).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'desain')+'.'+ext;
 async function unduh(type,ext){if(!img.photo){$('msg').textContent='Pilih foto dulu.';return}
@@ -414,7 +414,7 @@ function useTemplate(j){
  $('f').querySelectorAll('input[type=file]').forEach(i=>i.value='');$('zoom').value=1;off.x=off.y=0;
  delete img.photo;delete img.logoR;basma=brandImg(brandFor(j.nama));img.logoL=basma;delete logoData.logoL;delete logoData.logoR;
  ['logoL','logoR'].forEach(id=>{const src=t[id];if(typeof src!=='string'||!src.startsWith('data:image/'))return;
-  const i=new Image();i.onload=()=>{if(loaded!==j.id)return;img[id]=i;logoData[id]=src;draw()};i.src=src});
+  logoData[id]=src;const i=new Image();i.onload=()=>{if(loaded!==j.id||logoData[id]!==src)return;img[id]=i;draw()};i.src=src});
  $('msg').textContent='';muat(j.id);document.fonts.load(`100px "${$('font').value}"`).then(draw,draw);draw()}
 
 // --- tampilan ---
@@ -479,8 +479,19 @@ $('view').addEventListener('submit',async e=>{e.preventDefault();const f=e.targe
  const old=J.find(j=>j.id===f.dataset.j);
  const row={...(old||{id:crypto.randomUUID(),urutan:J.length+1,template:{}}),nama:f.elements.nama.value.trim(),warna:f.elements.warna.value};
  if(row.nama&&await put('jenjang',row)){loaded=null;route();toast('Jenjang tersimpan.')}});
-$('push').onclick=async()=>{const fields={};KEEP.forEach(k=>fields[k]=$(k).value);
- if(await put('jenjang',{...cur,template:{fields,deco:$('deco').checked,...logoData}})){cur=J.find(j=>j.id===cur.id);toast('Template '+cur.nama+' tersimpan.')}};
+// pengaturan tersimpan otomatis per jenjang
+const tunda={};let antre=Promise.resolve();
+function simpan(jeda=700){
+ const id=loaded;if(!id||!me)return;
+ const fields={};KEEP.forEach(k=>fields[k]=$(k).value);
+ const template={fields,deco:$('deco').checked,...logoData};
+ clearTimeout(tunda[id]);$('msg').textContent='Menyimpan...';
+ tunda[id]=setTimeout(()=>{antre=antre.then(async()=>{const j=J.find(x=>x.id===id);if(!j)return;
+  const ok=await put('jenjang',{...j,template});if(cur&&cur.id===id)cur=J.find(x=>x.id===id);
+  $('msg').textContent=ok?'Pengaturan tersimpan.':'Belum tersimpan. Cek koneksi, lalu tekan Simpan sekarang.'}).catch(()=>{$('msg').textContent='Belum tersimpan. Cek koneksi, lalu tekan Simpan sekarang.'})},jeda)}
+$('f').addEventListener('input',e=>{if(e.target.type!=='file'&&e.target.id!=='zoom')simpan()});
+$('push').onclick=()=>simpan(0);
+$('logoasal').onclick=()=>{delete logoData.logoL;delete logoData.logoR;delete img.logoR;img.logoL=basma;$('logoL').value=$('logoR').value='';draw();simpan()};
 $('burger').onclick=()=>$('side').classList.toggle('open');
 
 // --- masuk / keluar ---
