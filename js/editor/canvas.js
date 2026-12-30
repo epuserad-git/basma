@@ -12,11 +12,17 @@ function smile(cx,cy,r){x.fillStyle='#cd9e0b';x.beginPath();x.moveTo(cx-r,cy);x.
 const face=(w,s)=>+w?`${w} ${s}px "Hanken Grotesk",sans-serif`:`${s}px "${w}",cursive`;
 function fit(t,size,w,max){do x.font=face(w,size);while(x.measureText(t).width>max&&--size>24);return size}
 function wrap(t,max){const out=[];t.split('\n').forEach(p=>{let l='';p.split(' ').forEach(k=>{const n=l?l+' '+k:k;if(l&&x.measureText(n).width>max){out.push(l);l=k}else l=n});out.push(l)});return out.slice(0,4)}
+const simpanan=new WeakMap();
+function siapFoto(p,f,bri){let m=simpanan.get(p);if(!m)simpanan.set(p,m=new Map());const k=f+'|'+bri;let v=m.get(k);
+ if(!v){v=document.createElement('canvas');v.width=Math.max(1,Math.round(p.width*f));v.height=Math.max(1,Math.round(p.height*f));const g=v.getContext('2d');
+  g.imageSmoothingQuality='high';g.filter=`brightness(${bri}%) saturate(108%)`;g.drawImage(p,0,0,v.width,v.height);m.set(k,v);if(m.size>4)m.delete(m.keys().next().value)}
+ return v}
 function photo(bx,by,bw,bh){const p=img.photo;
  if(!p){x.fillStyle='#7e2a3c';x.fillRect(bx,by,bw,bh);text('Pilih foto untuk mulai',540,by+bh*.42,40,400,900,'center');return}
  const s=Math.max(bw/p.width,bh/p.height)*$('zoom').value,w=p.width*s,h=p.height*s;
  off.x=Math.max(-(w-bw)/2,Math.min((w-bw)/2,off.x));off.y=Math.max(-(h-bh)/2,Math.min((h-bh)/2,off.y));
- x.filter=`brightness(${$('bri').value}%) saturate(108%)`;x.drawImage(p,bx+(bw-w)/2+off.x,by+(bh-h)/2+off.y,w,h);x.filter='none'}
+ const f=Math.min(1,Math.max(bw/p.width,bh/p.height)*Math.ceil($('zoom').value*2)/2);
+ x.drawImage(siapFoto(p,f,$('bri').value),bx+(bw-w)/2+off.x,by+(bh-h)/2+off.y,w,h)}
 function leaf(px,py,a,s){x.save();x.translate(px,py);x.rotate(a);x.scale(s,s);x.fillStyle='#cd9e0b';x.beginPath();x.moveTo(-28,0);x.quadraticCurveTo(0,-24,30,0);x.quadraticCurveTo(0,22,-28,0);x.fill();x.strokeStyle='#faf2e7';x.lineWidth=2;x.beginPath();x.moveTo(-28,0);x.lineTo(22,0);x.stroke();x.restore()}
 function bird(px,py,f){x.save();x.translate(px,py);x.scale(f,1);x.fillStyle='#faf2e7';x.beginPath();x.moveTo(-24,6);x.quadraticCurveTo(-8,0,-4,-2);x.quadraticCurveTo(-14,-16,-10,-28);x.quadraticCurveTo(4,-16,8,-4);x.quadraticCurveTo(14,-12,22,-8);x.lineTo(28,-4);x.lineTo(20,-2);x.quadraticCurveTo(14,14,-6,10);x.lineTo(-20,18);x.closePath();x.fill();x.restore()}
 function brush(cx,y,w){x.strokeStyle='#faf2e7';x.lineCap='round';

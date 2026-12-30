@@ -43,11 +43,13 @@ const daftar=[...lay.options].map(o=>{
  b.onclick=()=>{lay.value=o.value;lay.dispatchEvent(new Event('input',{bubbles:true}))};g.append(b);return{b,v,nilai:o.value}});
 g.insertAdjacentHTML('beforeend','<p>Model lain akan ditambahkan di sini.</p>');
 $('editor').append(g);lay.parentElement.classList.add('pilih-gaya');
-const asli=draw;let t;
-const mini=()=>{if($('editor').hidden||!g.offsetParent)return;const pakai=lay.value;
- daftar.forEach(d=>{lay.value=d.nilai;asli();d.v.width=270;d.v.height=Math.round(270*c.height/c.width);d.v.getContext('2d').drawImage(c,0,0,d.v.width,d.v.height)});
- lay.value=pakai;asli();daftar.forEach(d=>d.b.setAttribute('aria-pressed',d.nilai===pakai))};
-const jadwal=()=>{clearTimeout(t);t=setTimeout(mini,200)};
+const asli=draw;let t,ditekan=false;
+addEventListener('pointerdown',()=>ditekan=true,true);
+for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>ditekan=false,true);
+const mini=()=>{if($('editor').hidden||!g.offsetParent)return;if(ditekan)return jadwal();const pakai=lay.value,ox=off.x,oy=off.y;
+ daftar.forEach(d=>{lay.value=d.nilai;asli();off.x=ox;off.y=oy;d.v.width=270;d.v.height=Math.round(270*c.height/c.width);d.v.getContext('2d').drawImage(c,0,0,d.v.width,d.v.height)});
+ lay.value=pakai;off.x=ox;off.y=oy;asli();daftar.forEach(d=>d.b.setAttribute('aria-pressed',d.nilai===pakai))};
+const jadwal=()=>{clearTimeout(t);t=setTimeout(mini,600)};
 draw=(...a)=>{asli(...a);jadwal()};
 addEventListener('resize',jadwal);addEventListener('hashchange',jadwal);jadwal();
 })();
@@ -85,3 +87,6 @@ addEventListener('keydown',e=>{
 const gambar=draw;draw=(...a)=>{gambar(...a);clearTimeout(t);t=setTimeout(catat,400)};
 tombol();draw();
 })();
+
+// --- satu kali gambar per frame layar ---
+(()=>{const gambar=draw;let frame=0;draw=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;gambar()})}})();
