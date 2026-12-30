@@ -118,6 +118,24 @@ header{padding:0 16px}
 .day{min-height:48px;padding:4px}
 .day span{height:5px;font-size:0;padding:0;background:var(--acc)}
 }
+#view{max-width:1680px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.utama,.samping,.samping section{display:flex;flex-direction:column;gap:10px;min-width:0}
+.samping{gap:16px}
+.samping section{border:1px solid var(--line);border-radius:12px;padding:16px}
+.samping h3{margin:0}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat div{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--mut)}
+.stat strong{display:block;font-size:22px;color:var(--acc)}
+.telat{color:#a32020;font-weight:600}
+.momen{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.momen span{flex:1;min-width:0}.momen b{font-weight:600;font-size:13px}.momen small{display:block;color:var(--mut)}
+.momen button{width:auto;padding:5px 9px;font-size:12px}
+summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px}
+.mform{display:grid;gap:8px;margin-top:10px}
+.day .hari{background:#fdf1c7;color:#6b5300}
+@media(max-width:1100px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.day .hari{background:var(--gold)}}
 </style>
 </head>
 <body>
@@ -257,26 +275,28 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#5c0e22';
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const nice=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-let demo=false,me=null,J=[],K=[],cur=null,month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const SEED=[{"id": "m0", "tanggal": "2027-01-01", "nama": "Tahun Baru Masehi"}, {"id": "m1", "tanggal": "2027-01-05", "nama": "Isra Mikraj"}, {"id": "m2", "tanggal": "2027-02-08", "nama": "Awal Ramadan (perkiraan)"}, {"id": "m3", "tanggal": "2027-03-10", "nama": "Idulfitri 1448 H"}, {"id": "m4", "tanggal": "2027-04-21", "nama": "Hari Kartini"}, {"id": "m5", "tanggal": "2027-05-02", "nama": "Hari Pendidikan Nasional"}, {"id": "m6", "tanggal": "2027-05-17", "nama": "Iduladha 1448 H"}, {"id": "m7", "tanggal": "2027-06-01", "nama": "Hari Lahir Pancasila"}, {"id": "m8", "tanggal": "2027-06-06", "nama": "Tahun Baru Islam 1449 H"}, {"id": "m9", "tanggal": "2027-07-23", "nama": "Hari Anak Nasional"}, {"id": "m10", "tanggal": "2027-08-15", "nama": "Maulid Nabi"}, {"id": "m11", "tanggal": "2027-08-17", "nama": "Hari Kemerdekaan RI"}, {"id": "m12", "tanggal": "2027-10-22", "nama": "Hari Santri"}, {"id": "m13", "tanggal": "2027-10-28", "nama": "Hari Sumpah Pemuda"}, {"id": "m14", "tanggal": "2027-11-10", "nama": "Hari Pahlawan"}, {"id": "m15", "tanggal": "2027-11-25", "nama": "Hari Guru Nasional"}, {"id": "m16", "tanggal": "2027-12-22", "nama": "Hari Ibu"}, {"id": "m17", "tanggal": "2027-12-26", "nama": "Isra Mikraj"}];
+let demo=false,me=null,J=[],K=[],M=[],cur=null,month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 const DEFAULT={fields:Object.fromEntries(KEEP.map(k=>[k,$(k).value])),deco:true};
 const toast=m=>{$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',5000)};
 const fail=e=>{if(e)toast('Gagal: '+e.message);return !!e};
 
 // --- data: Supabase atau mode coba (tersimpan di browser ini) ---
 const local=()=>{let d;try{d=JSON.parse(localStorage.getItem('dash-demo'))}catch(e){}
- return d||{jenjang:['TKIT','SD','SMP'].map((n,i)=>({id:'demo-'+i,nama:n,urutan:i+1,warna:['#b4571e','#5c0e22','#1f4e79'][i],template:{}})),konten:[]}};
-function keep(){try{localStorage.setItem('dash-demo',JSON.stringify({jenjang:J,konten:K}));return true}catch(e){toast('Penyimpanan browser penuh.');return false}}
+ return d||{jenjang:['TKIT','SD','SMP'].map((n,i)=>({id:'demo-'+i,nama:n,urutan:i+1,warna:['#b4571e','#5c0e22','#1f4e79'][i],template:{}})),konten:[],momen:SEED}};
+function keep(){try{localStorage.setItem('dash-demo',JSON.stringify({jenjang:J,konten:K,momen:M}));return true}catch(e){toast('Penyimpanan browser penuh.');return false}}
 async function all(table,order){let out=[];for(let i=0;;i+=1000){const{data,error}=await sb.from(table).select('*').order(order).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
 async function load(){
- if(demo){const d=local();J=d.jenjang;K=d.konten;return}
- J=await all('jenjang','urutan');K=await all('konten','tanggal')}
+ if(demo){const d=local();J=d.jenjang;K=d.konten;M=d.momen||SEED.slice();return}
+ J=await all('jenjang','urutan');K=await all('konten','tanggal');
+ try{M=await all('momen','tanggal')}catch(e){M=[];toast('Tabel momen belum ada. Jalankan momen.sql.')}}
 async function put(table,row){
- const list=table==='jenjang'?J:K,i=list.findIndex(x=>x.id===row.id);
+ const list={jenjang:J,konten:K,momen:M}[table],i=list.findIndex(x=>x.id===row.id);
  if(!demo){const{data,error}=await sb.from(table).upsert(row).select().single();if(fail(error))return false;row=data}
  i<0?list.push(row):list[i]=row;return demo?keep():true}
-async function del(id){
- if(!demo){const{data,error}=await sb.from('konten').delete().eq('id',id).select();if(fail(error))return false;if(!data.length){toast('Tidak ada izin menghapus.');return false}}
- K=K.filter(x=>x.id!==id);return demo?keep():true}
+async function del(id,table='konten'){
+ if(!demo){const{data,error}=await sb.from(table).delete().eq('id',id).select();if(fail(error))return false;if(!data.length){toast('Tidak ada izin menghapus.');return false}}
+ if(table==='momen')M=M.filter(x=>x.id!==id);else K=K.filter(x=>x.id!==id);return demo?keep():true}
 
 // --- template per jenjang ---
 let loaded=null;
@@ -303,10 +323,18 @@ function home(){
 function calendar(j){
  const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(month.getDay()+6)%7,list=K.filter(k=>k.jenjang_id===j.id&&k.tanggal.startsWith(iso(month).slice(0,7))).sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
  let cells=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat(lead);
- for(let d=1;d<=n;d++){const t=iso(new Date(y,m,d)),a=list.filter(k=>k.tanggal===t);
-  cells+=`<button class="day${t===iso(new Date())?' today':''}" data-add="${t}" aria-label="${nice(t)}, ${a.length} konten">${d}${a.map(k=>`<span data-edit="${esc(k.id)}">${esc(k.judul)}</span>`).join('')}</button>`}
- return`<div class="bar"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><h3>${month.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</h3><button data-month="1" aria-label="Bulan berikutnya">›</button><button data-add="${iso(new Date())}">+ Konten</button></div>
- <div class="cal">${cells}</div>${list.map(k=>item(k)).join('')||'<p class="empty">Belum ada konten bulan ini. Klik tanggal untuk menambah.</p>'}`}
+ for(let d=1;d<=n;d++){const t=iso(new Date(y,m,d)),a=list.filter(k=>k.tanggal===t),h=M.filter(x=>x.tanggal===t);
+  cells+=`<button class="day${t===iso(new Date())?' today':''}" data-add="${t}" aria-label="${nice(t)}, ${a.length} konten">${d}${h.map(x=>`<span class="hari">${esc(x.nama)}</span>`).join('')}${a.map(k=>`<span data-edit="${esc(k.id)}">${esc(k.judul)}</span>`).join('')}</button>`}
+ return`<div class="split"><div class="utama"><div class="bar"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><h3>${month.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</h3><button data-month="1" aria-label="Bulan berikutnya">›</button><button data-add="${iso(new Date())}">+ Konten</button></div>
+ <div class="cal">${cells}</div>${list.map(k=>item(k)).join('')||'<p class="empty">Belum ada konten bulan ini. Klik tanggal untuk menambah.</p>'}</div>${panel(j,list)}</div>`}
+function panel(j,list){
+ const now=iso(new Date()),mine=K.filter(k=>k.jenjang_id===j.id&&k.status!=='Terbit').sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+ const late=mine.filter(k=>k.tanggal<now).length,next=mine.filter(k=>k.tanggal>=now).slice(0,5),soon=M.filter(x=>x.tanggal>=now).sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).slice(0,6),admin=me.role==='admin';
+ return`<aside class="samping">
+ <section><h3>Ringkasan bulan</h3><div class="stat">${STATUS.map(t=>`<div><strong>${list.filter(k=>k.status===t).length}</strong>${t}</div>`).join('')}</div></section>
+ <section><h3>Konten terdekat</h3>${late?`<p class="telat">${late} konten lewat jadwal, belum terbit</p>`:''}${next.map(k=>item(k)).join('')||'<p>Belum ada jadwal.</p>'}</section>
+ <section><h3>Momen penting</h3>${soon.map(x=>`<div class="momen"><span><b>${esc(x.nama)}</b><small>${nice(x.tanggal)}</small></span><button data-momen="${esc(x.id)}" aria-label="Jadikan konten: ${esc(x.nama)}">+ Konten</button>${admin?`<button class="alt" data-delm="${esc(x.id)}" aria-label="Hapus momen ${esc(x.nama)}">×</button>`:''}</div>`).join('')||'<p>Belum ada momen mendatang.</p>'}
+ ${admin?`<details><summary>Tambah momen</summary><form class="mform"><input type="date" name="tanggal" aria-label="Tanggal" required><input type="text" name="nama" placeholder="Nama momen / agenda" required maxlength="80"><button>Simpan</button></form></details>`:''}</section></aside>`}
 function manage(){return`<p class="empty">Tambah jenjang baru atau ubah nama dan warnanya.</p>${[...J,{id:'',nama:'',warna:'#5c0e22'}].map(j=>`<form class="jform" data-j="${esc(j.id)}"><input type="text" name="nama" value="${esc(j.nama)}" placeholder="Jenjang baru, mis. SMA" required maxlength="40"><input type="color" name="warna" value="${color(j.warna)}" aria-label="Warna"><button>${j.id?'Simpan':'Tambah'}</button></form>`).join('')}`}
 
 function route(){
@@ -325,7 +353,10 @@ window.onhashchange=route;
 function edit(k){const f=$('kform');f.reset();
  for(const n of['id','jenjang_id','tanggal','judul','platform','status','caption'])f.elements[n].value=k[n]??f.elements[n].value;
  f.elements.id.value=k.id||'';$('kdel').hidden=$('kdesign').hidden=!k.id;$('dlg').showModal()}
-$('view').onclick=e=>{
+$('view').onclick=async e=>{
+ const mm=e.target.closest('[data-momen]'),dm=e.target.closest('[data-delm]');
+ if(mm){const x=M.find(m=>m.id===mm.dataset.momen);return edit({jenjang_id:cur.id,tanggal:x.tanggal,judul:x.nama,platform:'Instagram',status:'Ide'})}
+ if(dm){if(confirm('Hapus momen ini untuk semua jenjang?')&&await del(dm.dataset.delm,'momen'))route();return}
  const ed=e.target.closest('[data-edit]'),add=e.target.closest('[data-add]'),mo=e.target.closest('[data-month]');
  if(ed)edit(K.find(k=>k.id===ed.dataset.edit));
  else if(add)edit({jenjang_id:cur.id,tanggal:add.dataset.add,platform:'Instagram',status:'Ide'});
@@ -336,7 +367,9 @@ $('kcancel').onclick=()=>$('dlg').close();
 $('kdel').onclick=async()=>{if(confirm('Hapus konten ini?')&&await del($('kform').elements.id.value)){$('dlg').close();route()}};
 $('kdesign').onclick=()=>{const r=formRow(),j=J.find(x=>x.id===r.jenjang_id);$('dlg').close();loaded=null;
  location.hash=`#j/${j.id}/template`;route();const w=r.judul.split(' '),h=Math.ceil(w.length/3);$('t1').value=w.slice(0,h).join(' ');$('t2').value=w.slice(h).join(' ');draw()};
-$('view').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,old=J.find(j=>j.id===f.dataset.j);
+$('view').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+ if(f.className==='mform'){if(await put('momen',{id:crypto.randomUUID(),tanggal:f.elements.tanggal.value,nama:f.elements.nama.value.trim()})){route();toast('Momen tersimpan.')}return}
+ const old=J.find(j=>j.id===f.dataset.j);
  const row={...(old||{id:crypto.randomUUID(),urutan:J.length+1,template:{}}),nama:f.elements.nama.value.trim(),warna:f.elements.warna.value};
  if(row.nama&&await put('jenjang',row)){loaded=null;route();toast('Jenjang tersimpan.')}});
 $('push').onclick=async()=>{const fields={};KEEP.forEach(k=>fields[k]=$(k).value);
