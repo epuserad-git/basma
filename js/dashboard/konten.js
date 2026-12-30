@@ -8,6 +8,7 @@ const kotor=()=>isi()!==awal;
 const tutup=()=>{if(!kotor()||confirm('Perubahan belum disimpan. Tutup saja?'))d.close()};
 
 function segarkan(){
+ d.style.setProperty('--c',color(J.find(x=>x.id===el.jenjang_id.value)?.warna));
  const t=el.tanggal.value,c=el.caption.value,batas=BATAS[el.platform.value],tagar=(c.match(/#[\p{L}\p{N}_]+/gu)||[]).length;
  $('kn-judul').textContent=el.judul.value.length+'/120';
  $('kn-cap').textContent=`${c.length}${batas?'/'+batas:''} karakter, ${tagar} tagar`;

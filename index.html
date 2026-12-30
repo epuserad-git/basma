@@ -48,19 +48,22 @@
 </main>
 </div></div>
 <dialog id="dlg" aria-labelledby="kjudul"><form id="kform">
-<div class="kkepala"><h3 id="kjudul">Konten baru</h3><button type="button" id="ktutup" aria-label="Tutup">×</button></div>
-<div class="kisi"><input type="hidden" name="id">
-<label class="kbidang">Judul<input type="text" name="judul" required maxlength="120" placeholder="mis. Penerimaan santri baru" autocomplete="off"><small id="kn-judul"></small></label>
-<div class="kdua"><label class="kbidang">Tanggal tayang<input type="date" name="tanggal" required></label>
-<label class="kbidang" id="kjenjang">Jenjang<select name="jenjang_id"></select></label>
+<input type="hidden" name="id">
+<div class="kkepala"><h3 id="kjudul">Konten baru</h3><label id="kjenjang"><select name="jenjang_id" aria-label="Jenjang"></select></label><button type="button" id="ktutup" aria-label="Tutup">×</button></div>
+<div class="kisi">
+<div class="ktulis">
+<input type="text" name="judul" required maxlength="120" placeholder="Judul konten" aria-label="Judul" autocomplete="off">
+<textarea name="caption" rows="7" placeholder="Tulis caption, ajakan, dan tagar…" aria-label="Caption atau catatan"></textarea>
+<div class="kbawah"><small><span id="kn-cap"></span></small><small id="kn-judul" hidden></small><button type="button" id="ksalin">Salin</button></div>
 </div>
-<div class="ktanggal"><div class="kcepat"><button type="button" data-hari="0">Hari ini</button><button type="button" data-hari="1">Besok</button><button type="button" data-hari="7">+7 hari</button></div><p id="kinfo" role="status"></p></div>
-<fieldset><legend>Platform</legend><div class="pil"><label><input type="radio" name="platform" required value="Instagram" checked><span>Instagram</span></label><label><input type="radio" name="platform" required value="TikTok"><span>TikTok</span></label></div></fieldset>
-<fieldset><legend>Status</legend><div class="pil alur-status"><label><input type="radio" name="status" value="Ide" checked><span>Ide</span></label><label><input type="radio" name="status" value="Desain"><span>Desain</span></label><label><input type="radio" name="status" value="Siap"><span>Siap</span></label><label><input type="radio" name="status" value="Terbit"><span>Terbit</span></label></div></fieldset>
-<div class="kbidang"><label>Caption / catatan<textarea name="caption" rows="3" placeholder="Tulis caption, ajakan, dan tagar"></textarea></label>
-<div class="kbawah"><small id="kn-cap"></small><button type="button" id="ksalin">Salin</button></div></div></div>
+<div class="katur">
+<fieldset><legend>Status</legend><div class="kstatus"><label><input type="radio" name="status" value="Ide" checked><span>Ide</span></label><label><input type="radio" name="status" value="Desain"><span>Desain</span></label><label><input type="radio" name="status" value="Siap"><span>Siap</span></label><label><input type="radio" name="status" value="Terbit"><span>Terbit</span></label></div></fieldset>
+<fieldset><legend>Platform</legend><div class="kplat"><label><input type="radio" name="platform" value="Instagram" required checked><span>Instagram</span></label><label><input type="radio" name="platform" value="TikTok" required><span>TikTok</span></label></div></fieldset>
+<fieldset><legend>Tanggal tayang</legend><input type="date" name="tanggal" required aria-label="Tanggal tayang">
+<div class="kcepat"><button type="button" data-hari="0">Hari ini</button><button type="button" data-hari="1">Besok</button><button type="button" data-hari="7">+7 hari</button></div><p id="kinfo" role="status"></p></fieldset>
+</div></div>
 <div class="kkaki"><div class="klain"><button type="button" id="kdup">Duplikat</button><button type="button" id="kdel">Hapus</button></div>
-<button id="ksimpan">Simpan</button><button id="klagi" class="alt">Simpan + baru</button><button type="button" class="alt" id="kdesign">Buat desain</button></div>
+<button id="ksimpan">Simpan</button><button id="klagi">Simpan + baru</button><button type="button" id="kdesign">Buat desain</button></div>
 </form></dialog>
 <p id="toast" role="status"></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
