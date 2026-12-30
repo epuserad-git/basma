@@ -3,6 +3,18 @@ function edit(k){const f=$('kform');f.reset();
  for(const n of['id','jenjang_id','tanggal','judul','platform','status','caption'])f.elements[n].value=k[n]??f.elements[n].value;
  f.elements.id.value=k.id||'';$('kdel').hidden=$('kdesign').hidden=!k.id;$('dlg').showModal()}
 $('view').onclick=async e=>{
+ const wr=e.target.closest('[data-warna]');
+ if(wr){const i=wr.form.elements.warna;i.value=wr.dataset.warna;i.dispatchEvent(new Event('input',{bubbles:true}));return}
+ const gs=e.target.closest('[data-geser]');
+ if(gs){const urut=[...J],i=urut.findIndex(j=>j.id===gs.form.dataset.j),n=i+ +gs.dataset.geser;if(n<0||n>=urut.length)return;
+  [urut[i],urut[n]]=[urut[n],urut[i]];$('view').querySelectorAll('[data-geser]').forEach(b=>b.disabled=true);
+  for(const[k,j]of urut.entries())if(j.urutan!==k+1&&!await put('jenjang',{...j,urutan:k+1}))break;
+  J.sort((p,q)=>p.urutan-q.urutan);route();return}
+ const hj=e.target.closest('[data-deljenjang]');
+ if(hj){const j=J.find(x=>x.id===hj.form.dataset.j),n=K.filter(k=>k.jenjang_id===j.id).length;
+  const ketik=prompt(`Menghapus “${j.nama}” juga menghapus ${n} konten, template, dan akses akun editornya. Tidak bisa dibatalkan.\n\nKetik nama jenjang untuk melanjutkan:`);
+  if(ketik===null)return;if(ketik.trim()!==j.nama.trim())return toast('Nama tidak cocok, jenjang tidak dihapus.');
+  if(await del(j.id,'jenjang')){route();toast('Jenjang dihapus.')}return}
  const nw=e.target.closest('[data-new]');
  if(nw)return edit({jenjang_id:nw.dataset.new,tanggal:iso(new Date()),platform:'Instagram',status:'Ide'});
  const mm=e.target.closest('[data-momen]'),dm=e.target.closest('[data-delm]');
@@ -20,7 +32,12 @@ $('kdesign').onclick=()=>{const r=formRow(),j=J.find(x=>x.id===r.jenjang_id);$('
  location.hash=`#j/${j.id}/template`;route();const w=r.judul.split(' '),h=Math.ceil(w.length/3);$('t1').value=w.slice(0,h).join(' ');$('t2').value=w.slice(h).join(' ');draw()};
 $('view').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
  if(f.className==='mform'){if(await put('momen',{id:crypto.randomUUID(),tanggal:f.elements.tanggal.value,nama:f.elements.nama.value.trim()})){route();toast('Momen tersimpan.')}return}
- const old=J.find(j=>j.id===f.dataset.j);
- const row={...(old||{id:crypto.randomUUID(),urutan:J.length+1,template:{}}),nama:f.elements.nama.value.trim(),warna:f.elements.warna.value};
+ const old=J.find(j=>j.id===f.dataset.j),baru=f.elements.nama.value.trim().toLowerCase();
+ if(J.some(j=>j!==old&&j.nama.trim().toLowerCase()===baru))return toast('Nama jenjang sudah dipakai.');
+ const row={...(old||{id:crypto.randomUUID(),urutan:Math.max(0,...J.map(j=>j.urutan))+1,template:{}}),nama:f.elements.nama.value.trim(),warna:f.elements.warna.value};
  if(row.nama&&await put('jenjang',row)){loaded=null;route();toast('Jenjang tersimpan.')}});
+$('view').addEventListener('input',e=>{const f=e.target.closest('.jkartu');if(!f)return;
+ const w=f.elements.warna.value,j=J.find(x=>x.id===f.dataset.j);f.style.setProperty('--c',w);
+ f.querySelectorAll('[data-warna]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.warna===w));
+ if(j)f.querySelector('.utamakan').disabled=f.elements.nama.value.trim()===j.nama&&w===color(j.warna).toLowerCase()});
 $('burger').onclick=()=>$('side').classList.toggle('open');

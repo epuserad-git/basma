@@ -28,7 +28,18 @@ function panel(j,list){
  <section><h3>Konten terdekat</h3>${late?`<p class="telat">${late} konten lewat jadwal, belum terbit</p>`:''}${next.map(k=>item(k)).join('')||'<p>Belum ada jadwal.</p>'}</section>
  <section><h3>Momen penting</h3>${soon.map(x=>`<div class="momen"><span><b>${esc(x.nama)}</b><small>${nice(x.tanggal)}</small></span><button data-momen="${esc(x.id)}" aria-label="Jadikan konten: ${esc(x.nama)}">+ Konten</button>${admin?`<button class="alt" data-delm="${esc(x.id)}" aria-label="Hapus momen ${esc(x.nama)}">×</button>`:''}</div>`).join('')||'<p>Belum ada momen mendatang.</p>'}
  ${admin?`<details><summary>Tambah momen</summary><form class="mform"><input type="date" name="tanggal" aria-label="Tanggal" required><input type="text" name="nama" placeholder="Nama momen / agenda" required maxlength="80"><button>Simpan</button></form></details>`:''}</section></aside>`}
-function manage(){return`<p class="empty">Tambah jenjang baru atau ubah nama dan warnanya.</p>${[...J,{id:'',nama:'',warna:'#5c0f22'}].map(j=>`<form class="jform" data-j="${esc(j.id)}"><input type="text" name="nama" value="${esc(j.nama)}" placeholder="Jenjang baru, mis. SMA" required maxlength="40"><input type="color" name="warna" value="${color(j.warna)}" aria-label="Warna"><button>${j.id?'Simpan':'Tambah'}</button></form>`).join('')}`}
+const WARNA=['#5c0f22','#7e2a3c','#ac571c','#cd9e0b','#2f6b45','#1d4e79','#5a3d7a'];
+function manage(){
+ const now=iso(new Date());
+ const kartu=(j,i)=>{const baru=!j.id,a=K.filter(k=>k.jenjang_id===j.id),open=a.filter(k=>k.status!=='Terbit'),telat=open.filter(k=>k.tanggal<now).length,own=j.template?.logoL;
+  const logo=typeof own==='string'&&own.startsWith('data:image/')?own:`assets/logo-${brandFor(j.nama)}.png`;
+  return`<form class="jkartu${baru?' baru':''}" data-j="${esc(j.id)}" style="--c:${color(j.warna)}">
+  ${baru?'<h3>Tambah jenjang</h3>':`<img alt="" src="${esc(logo)}"><p>${a.length} konten, ${open.length} belum terbit${telat?`, <b class="telat">${telat} lewat jadwal</b>`:''}</p>`}
+  <label>Nama<input type="text" name="nama" value="${esc(j.nama)}" placeholder="mis. SMA" required maxlength="40"></label>
+  <div class="warna">${WARNA.map(w=>`<button type="button" data-warna="${w}" style="background:${w}" aria-label="Warna ${w}" aria-pressed="${w===color(j.warna).toLowerCase()}"></button>`).join('')}<input type="color" name="warna" value="${color(j.warna)}" aria-label="Warna lain" title="Warna lain"></div>
+  <button class="utamakan"${baru?'':' disabled'}>${baru?'Tambah jenjang':'Simpan perubahan'}</button>
+  ${baru?'':`<div class="alat"><button type="button" class="alt" data-geser="-1" aria-label="Naikkan urutan ${esc(j.nama)}"${i?'':' disabled'}>←</button><button type="button" class="alt" data-geser="1" aria-label="Turunkan urutan ${esc(j.nama)}"${i<J.length-1?'':' disabled'}>→</button><a href="#j/${esc(j.id)}/kalender">Kalender</a><a href="#j/${esc(j.id)}/template">Template</a></div><button type="button" class="hapus" data-deljenjang>Hapus jenjang</button>`}</form>`};
+ return`<p class="empty">Atur nama, warna, dan urutan jenjang. Urutan ini dipakai di menu dan beranda.</p><div class="jgrid">${J.map(kartu).join('')}${kartu({id:'',nama:'',warna:'#5c0f22'})}</div>`}
 
 function route(){
  if(!me)return;

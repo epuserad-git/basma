@@ -254,3 +254,21 @@ h3.telat{font-size:14px}
 }
 #f .aksi .ikon{flex:none;width:44px;padding:6px 0;font-size:18px}
 #f .aksi button:disabled{opacity:.35;cursor:default}
+
+/* --- kelola jenjang --- */
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;align-items:start}
+.jkartu{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:16px;box-shadow:var(--s1);min-width:0}
+.jkartu.baru{border-style:dashed;border-top-style:solid;background:var(--soft);box-shadow:none}
+.jkartu h3{margin:0}
+.jkartu img{height:56px;max-width:100%;object-fit:contain;object-position:left}
+.warna{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.warna button{width:28px;min-height:28px;height:28px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.warna button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fg)}
+.warna input{width:44px;height:30px}
+.alat{display:flex;gap:6px}
+.alat button{width:40px;flex:none;padding:6px 0}
+.alat a{flex:1;display:grid;place-items:center;padding:6px;border:1px solid #ddc3b2;border-radius:8px;color:var(--fg);text-decoration:none;font-weight:500}
+.alat a:hover{background:var(--tint)}
+.jkartu .hapus{background:none;border:0;box-shadow:none;color:#a32020;padding:4px}
+.jkartu .hapus:hover{background:#fbeaea}
+.jkartu button:disabled{opacity:.4;cursor:default}

@@ -21,4 +21,4 @@ async function put(table,row){
  i<0?list.push(row):list[i]=row;return true}
 async function del(id,table='konten'){
  const{data,error}=await sb.from(table).delete().eq('id',id).select();if(fail(error))return false;if(!data.length){toast('Tidak ada izin menghapus.');return false}
- if(table==='momen')M=M.filter(x=>x.id!==id);else K=K.filter(x=>x.id!==id);return true}
+ if(table==='momen')M=M.filter(x=>x.id!==id);else if(table==='jenjang'){J=J.filter(x=>x.id!==id);K=K.filter(x=>x.jenjang_id!==id)}else K=K.filter(x=>x.id!==id);return true}
