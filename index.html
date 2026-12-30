@@ -168,16 +168,8 @@ dialog{box-shadow:var(--s3)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #gate{background:#faf2e7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath id='d' fill='%23ddc3b2' fill-opacity='.35' d='M33 33C18 33 8 23 8 8C23 8 33 18 33 33ZM39 33C39 18 49 8 64 8C64 23 54 33 39 33ZM33 39C33 54 23 64 8 64C8 49 18 39 33 39ZM39 39C54 39 64 49 64 64C49 64 39 54 39 39Z'/%3E%3Ccircle cx='36' cy='36' r='3' fill='%23cd9e0b'/%3E%3C/svg%3E")}
 #gate form{border-radius:14px}
-#editor{grid-template-columns:340px minmax(0,1fr)}
-#f.panel{padding:0;gap:0}
-.grp{border-bottom:1px solid var(--line)}.grp summary{padding:14px 18px;font-size:14px;color:var(--fg)}.grp>div{display:grid;gap:12px;padding:0 18px 18px}
 textarea{resize:vertical}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{width:auto;flex:1;padding:7px 8px;font-size:12px;background:#fff;color:var(--fg);border-color:#ddc3b2;box-shadow:none}
-.chips button:hover{background:#faf2e7}.chips button[aria-pressed=true]{background:#5c0f22;color:#fff;border-color:#5c0f22}
 .aksi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}.aksi button{width:auto;flex:1;max-width:200px}
-#f .aksi{position:sticky;bottom:0;background:#fff;padding:12px 18px;border-radius:0 0 12px 12px}
-@media(max-width:960px){#editor{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -193,11 +185,15 @@ textarea{resize:vertical}
 <div id="view"></div>
 <main id="editor" hidden>
 <form class="panel" id="f">
-<details class="grp" open><summary>Tata letak</summary><div><label>Ukuran<select id="size" data-chips><option value="1350">Feed 4:5</option><option value="1080">Persegi</option><option value="1920">Story</option></select></label><label>Gaya<select id="lay" data-chips><option value="foto">Foto penuh</option><option value="panel">Panel senyum</option><option value="lengkung">Jendela lengkung</option></select></label></div></details>
-<details class="grp" open><summary>Foto</summary><div><label>Pilih, seret, atau tempel foto<input type="file" id="photo" accept="image/*"></label><label>Perbesar<input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label><label>Kecerahan<input type="range" id="bri" min="80" max="130" step="1" value="105"></label><button type="button" class="alt" id="center">Pusatkan foto</button></div></details>
-<details class="grp" open><summary>Teks</summary><div><label>Label<input type="text" id="tag" value="" placeholder="mis. Pengumuman"></label><label>Judul baris 1<input type="text" id="t1" value="Saatnya" placeholder=""></label><label>Judul baris 2<input type="text" id="t2" value="Belajar &amp; Berkarya" placeholder=""></label><label>Keterangan<textarea id="sub" rows="2" placeholder="Tanggal, tempat, atau ajakan"></textarea></label><label>Rata teks<select id="al" data-chips><option value="center">Tengah</option><option value="left">Kiri</option></select></label><label>Tebal judul<select id="font" data-chips><option value="300">Light</option><option value="400">Regular</option></select></label><label>Ukuran judul<input type="range" id="ts" min="60" max="180" step="1" value="104"></label><label>Posisi teks<input type="range" id="ty" min="35" max="88" step="1" value="68"></label></div></details>
-<details class="grp"><summary>Kepala dan kaki</summary><div><label>Ganti logo kiri<input type="file" id="logoL" accept="image/*"></label><label>Teks kecil kiri<input type="text" id="h1" value="" placeholder=""></label><label>Nama lembaga<input type="text" id="h2" value="" placeholder=""></label><label>Logo kanan<input type="file" id="logoR" accept="image/*"></label><label>Teks kanan atas<input type="text" id="r1" value="" placeholder=""></label><label>Teks kanan bawah<input type="text" id="r2" value="" placeholder=""></label><label>Media sosial<input type="text" id="soc" value="@namaakun" placeholder=""></label><label>Website<input type="text" id="web" value="www.websiteanda.id" placeholder=""></label></div></details>
-<details class="grp"><summary>Warna dan efek</summary><div><label>Warna utama<select id="col" data-chips><option value="#5c0f22">Burgundy</option><option value="#7e2a3c">Burgundy muda</option><option value="#2a070d">Burgundy pekat</option></select></label><label>Gelap bawah<input type="range" id="dark" min="0" max="100" step="1" value="80"></label><label>Cahaya samping<input type="range" id="glow" min="0" max="100" step="1" value="20"></label><label class="row"><input type="checkbox" id="deco" checked>Potongan senyum di tepi</label></div></details>
+<label>Ukuran<select id="size"><option value="1350">Feed 4:5</option><option value="1080">Persegi</option><option value="1920">Story</option></select></label><label>Gaya<select id="lay"><option value="foto">Foto penuh</option><option value="panel">Panel senyum</option><option value="lengkung">Jendela lengkung</option></select></label>
+<h2>Foto</h2>
+<label>Pilih, seret, atau tempel foto<input type="file" id="photo" accept="image/*"></label><label>Perbesar<input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label><label>Kecerahan<input type="range" id="bri" min="80" max="130" step="1" value="105"></label><button type="button" class="alt" id="center">Pusatkan foto</button>
+<h2>Teks</h2>
+<label>Label<input type="text" id="tag" value="" placeholder="mis. Pengumuman"></label><label>Judul baris 1<input type="text" id="t1" value="Saatnya" placeholder=""></label><label>Judul baris 2<input type="text" id="t2" value="Belajar &amp; Berkarya" placeholder=""></label><label>Keterangan<textarea id="sub" rows="2" placeholder="Tanggal, tempat, atau ajakan"></textarea></label><label>Rata teks<select id="al"><option value="center">Tengah</option><option value="left">Kiri</option></select></label><label>Tebal judul<select id="font"><option value="300">Light</option><option value="400">Regular</option></select></label><label>Ukuran judul<input type="range" id="ts" min="60" max="180" step="1" value="104"></label><label>Posisi teks<input type="range" id="ty" min="35" max="88" step="1" value="68"></label>
+<h2>Kepala dan kaki</h2>
+<label>Ganti logo kiri<input type="file" id="logoL" accept="image/*"></label><label>Teks kecil kiri<input type="text" id="h1" value="" placeholder=""></label><label>Nama lembaga<input type="text" id="h2" value="" placeholder=""></label><label>Logo kanan<input type="file" id="logoR" accept="image/*"></label><label>Teks kanan atas<input type="text" id="r1" value="" placeholder=""></label><label>Teks kanan bawah<input type="text" id="r2" value="" placeholder=""></label><label>Media sosial<input type="text" id="soc" value="@namaakun" placeholder=""></label><label>Website<input type="text" id="web" value="www.websiteanda.id" placeholder=""></label>
+<h2>Warna dan efek</h2>
+<label>Warna utama<select id="col"><option value="#5c0f22">Burgundy</option><option value="#7e2a3c">Burgundy muda</option><option value="#2a070d">Burgundy pekat</option></select></label><label>Gelap bawah<input type="range" id="dark" min="0" max="100" step="1" value="80"></label><label>Cahaya samping<input type="range" id="glow" min="0" max="100" step="1" value="20"></label><label class="row"><input type="checkbox" id="deco" checked>Potongan senyum di tepi</label>
 <div class="aksi"><button type="button" class="alt" id="reset">Atur ulang</button><button type="button" id="push">Simpan template</button></div>
 </form>
 <div class="view">
