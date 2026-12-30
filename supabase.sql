@@ -3,7 +3,7 @@ create table if not exists public.jenjang (
   id uuid primary key default gen_random_uuid(),
   nama text not null,
   urutan int not null default 0,
-  warna text not null default '#5c0e22',
+  warna text not null default '#5c0f22',
   template jsonb not null default '{}'::jsonb
 );
 create table if not exists public.konten (
@@ -66,7 +66,7 @@ drop trigger if exists jaga_jenjang on public.jenjang;
 create trigger jaga_jenjang before update on public.jenjang for each row execute function public.jaga_jenjang();
 
 insert into public.jenjang (nama, urutan, warna)
-select * from (values ('TKIT',1,'#b4571e'), ('SD',2,'#5c0e22'), ('SMP',3,'#1f4e79')) v
+select * from (values ('TKIT',1,'#ddc3b2'), ('SD',2,'#7e2a3c'), ('SMP',3,'#5c0f22')) v
 where not exists (select 1 from public.jenjang);
 
 -- Daftarkan admin (ganti email, lalu jalankan):
