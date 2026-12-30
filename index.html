@@ -196,7 +196,7 @@ textarea{resize:vertical}
 <form class="panel" id="f">
 <label>Ukuran<select id="size"><option value="1350">Feed 4:5</option><option value="1080">Persegi</option><option value="1920">Story</option></select></label><label>Gaya<select id="lay"><option value="foto">Foto penuh</option><option value="panel">Panel senyum</option><option value="lengkung">Jendela lengkung</option></select></label>
 <h2>Foto</h2>
-<label>Pilih, seret, atau tempel foto<input type="file" id="photo" accept="image/*"></label><label>Perbesar<input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label><label>Kecerahan<input type="range" id="bri" min="80" max="130" step="1" value="105"></label><button type="button" class="alt" id="center">Pusatkan foto</button>
+<label>Pilih, seret, atau tempel foto<input type="file" id="photo" accept="image/*"></label><label>Perbesar<input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></label><label>Kecerahan<input type="range" id="bri" min="80" max="130" step="1" value="105"></label><button type="button" class="alt" id="center">Pusatkan foto</button><button type="button" class="alt" id="hapus">Hapus foto</button>
 <h2>Teks</h2>
 <label>Label<input type="text" id="tag" value="" placeholder="mis. Pengumuman"></label><label>Judul baris 1<input type="text" id="t1" value="Saatnya" placeholder=""></label><label>Judul baris 2<input type="text" id="t2" value="Belajar &amp; Berkarya" placeholder=""></label><label>Keterangan<textarea id="sub" rows="2" placeholder="Tanggal, tempat, atau ajakan"></textarea></label><label>Rata teks<select id="al"><option value="center">Tengah</option><option value="left">Kiri</option></select></label><label>Huruf judul<select id="font"><option value="Caveat Brush">Tulisan tangan (Caveat Brush)</option><option value="Gochi Hand">Tulisan tangan (Gochi Hand)</option><option value="Nanum Pen Script">Tulisan tangan (Nanum Pen)</option><option value="300">Light</option><option value="400">Regular</option></select></label><label>Ukuran judul<input type="range" id="ts" min="70" max="200" step="1" value="128"></label><label>Posisi teks<input type="range" id="ty" min="35" max="88" step="1" value="68"></label>
 <h2>Kepala dan kaki</h2>
@@ -309,7 +309,7 @@ function draw(){
 }
 $('f').addEventListener('input',e=>{const t=e.target;
  if(t.id==='font'&&!+t.value)document.fonts.load(`100px "${t.value}"`).then(draw);
- if(t.type==='file'){const file=t.files[0];if(!file)return;const i=new Image(),u=URL.createObjectURL(file);
+ if(t.type==='file'){const file=t.files[0];if(!file)return;if(t.id==='photo'){setPhoto(file);return}const i=new Image(),u=URL.createObjectURL(file);
   i.onload=()=>{img[t.id]=i;if(t.id!=='photo')logoData[t.id]=shrink(i);if(t.id==='photo'){off.x=off.y=0;$('zoom').value=1}$('msg').textContent='';draw()};
   i.onerror=()=>{$('msg').textContent='Gambar tidak bisa dibuka. Gunakan JPG atau PNG.'};i.src=u;return}
   save();draw()});
@@ -317,12 +317,22 @@ function chips(){document.querySelectorAll('[data-chips]').forEach(s=>{let b=s.n
  if(!b){b=document.createElement('span');b.className='chips';s.after(b);s.hidden=true;
   [...s.options].forEach(o=>{const k=document.createElement('button');k.type='button';k.textContent=o.text;k.value=o.value;k.onclick=e=>{e.preventDefault();s.value=o.value;draw()};b.append(k)})}
  [...b.children].forEach(k=>k.setAttribute('aria-pressed',k.value===s.value))})}
+// foto disimpan di browser ini (IndexedDB) supaya tidak hilang saat refresh
+let foto=null,fotoTimer;
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('basma-foto',1);o.onupgradeneeded=()=>o.result.createObjectStore('foto');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const db=o.result,tx=db.transaction('foto',mode),r=fn(tx.objectStore('foto'));tx.oncomplete=()=>{db.close();ok(r.result)};tx.onabort=tx.onerror=()=>{db.close();no(tx.error)}}});
+function ingat(){clearTimeout(fotoTimer);if(!foto||!loaded)return;const id=loaded,data={file:foto,zoom:$('zoom').value,x:off.x,y:off.y};
+ fotoTimer=setTimeout(()=>idb('readwrite',s=>s.put(data,id)).catch(()=>{$('msg').textContent='Foto tidak bisa disimpan di browser ini.'}),300)}
+function muat(id){foto=null;clearTimeout(fotoTimer);idb('readonly',s=>s.get(id)).then(d=>{if(!d||loaded!==id||foto)return;const i=new Image();
+ i.onload=()=>{if(loaded!==id||foto)return;foto=d.file;img.photo=i;$('zoom').value=d.zoom;off.x=d.x;off.y=d.y;draw()};i.src=URL.createObjectURL(d.file)}).catch(()=>{})}
 function setPhoto(file){if(!file||!file.type.startsWith('image/'))return;const i=new Image();
- i.onload=()=>{img.photo=i;off.x=off.y=0;$('zoom').value=1;$('msg').textContent='';draw()};i.onerror=()=>{$('msg').textContent='Gambar tidak bisa dibuka. Gunakan JPG atau PNG.'};i.src=URL.createObjectURL(file)}
+ const id=loaded;i.onload=()=>{if(loaded!==id)return;foto=file;img.photo=i;off.x=off.y=0;$('zoom').value=1;$('msg').textContent='';draw();ingat()};i.onerror=()=>{$('msg').textContent='Gambar tidak bisa dibuka. Gunakan JPG atau PNG.'};i.src=URL.createObjectURL(file)}
 const pv=c.parentElement;pv.ondragover=e=>e.preventDefault();pv.ondrop=e=>{e.preventDefault();setPhoto(e.dataTransfer.files[0])};
 addEventListener('paste',e=>{const f=e.clipboardData.files[0];if(f&&!$('editor').hidden)setPhoto(f)});
-c.addEventListener('wheel',e=>{if(!img.photo)return;e.preventDefault();$('zoom').value=+$('zoom').value-e.deltaY*.001;draw()},{passive:false});
-$('center').onclick=()=>{off.x=off.y=0;$('zoom').value=1;draw()};
+c.addEventListener('wheel',e=>{if(!img.photo)return;e.preventDefault();$('zoom').value=+$('zoom').value-e.deltaY*.001;draw();ingat()},{passive:false});
+$('center').onclick=()=>{off.x=off.y=0;$('zoom').value=1;draw();ingat()};
+$('zoom').addEventListener('change',ingat);
+$('hapus').onclick=()=>{clearTimeout(fotoTimer);foto=null;delete img.photo;$('photo').value='';draw();idb('readwrite',s=>s.delete(loaded)).catch(()=>{})};
 $('reset').onclick=()=>{KEEP.forEach(k=>{if(k!=='size')$(k).value=DEFAULT.fields[k]});$('deco').checked=true;draw();$('msg').textContent='Teks dan gaya kembali ke awal. Template tersimpan tidak berubah.'};
 const blobOf=type=>new Promise(r=>c.toBlob(r,type,.92));
 const nama=ext=>(($('t1').value+' '+$('t2').value).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'desain')+'.'+ext;
@@ -339,7 +349,7 @@ $('f').addEventListener('submit',e=>e.preventDefault());
 let last=null;
 c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};
 c.onpointermove=e=>{if(!last||!img.photo)return;const b=c.getBoundingClientRect(),k=1080/b.width;off.x+=(e.clientX-last.clientX)*k;off.y+=(e.clientY-last.clientY)*k;last=e;draw()};
-c.onpointerup=c.onpointercancel=()=>last=null;
+c.onpointerup=c.onpointercancel=()=>{if(last)ingat();last=null};
 $('dl').onclick=()=>unduh('image/png','png');
 draw();
 Promise.all(['100px "Caveat Brush"','300 100px "Hanken Grotesk"','500 30px "Hanken Grotesk"','800 30px "Hanken Grotesk"','400 30px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(draw,draw);
@@ -385,7 +395,7 @@ function useTemplate(j){
  delete img.photo;delete img.logoR;basma=brandImg(brandFor(j.nama));img.logoL=basma;delete logoData.logoL;delete logoData.logoR;
  ['logoL','logoR'].forEach(id=>{const src=t[id];if(typeof src!=='string'||!src.startsWith('data:image/'))return;
   const i=new Image();i.onload=()=>{if(loaded!==j.id)return;img[id]=i;logoData[id]=src;draw()};i.src=src});
- $('msg').textContent='';document.fonts.load(`100px "${$('font').value}"`).then(draw,draw);draw()}
+ $('msg').textContent='';muat(j.id);document.fonts.load(`100px "${$('font').value}"`).then(draw,draw);draw()}
 
 // --- tampilan ---
 const item=(k,showJ)=>{const j=J.find(x=>x.id===k.jenjang_id)||{};return`<button class="item" data-edit="${esc(k.id)}" style="--c:${color(j.warna)}"><span><b>${esc(k.judul)}</b><small>${nice(k.tanggal)} · ${esc(k.platform)}${showJ?' · '+esc(j.nama):''}</small></span><em data-s="${esc(k.status)}">${esc(k.status)}</em></button>`};
@@ -466,6 +476,7 @@ $('login').onsubmit=async e=>{e.preventDefault();if(!sb){$('lmsg').textContent='
  $('lmsg').textContent='Memproses...';demo=false;const{data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
  if(error){$('lmsg').textContent='Gagal masuk: '+error.message;return}$('pass').value='';$('lmsg').textContent='';enter(data.user)};
 $('try').onclick=()=>{demo=true;enter()};
+$('logout').addEventListener('click',()=>{clearTimeout(fotoTimer);foto=null;idb('readwrite',s=>s.clear()).catch(()=>{})});
 $('logout').onclick=async()=>{if(!demo)await sb.auth.signOut();location.hash='';location.reload()};
 // tampilkan login hanya setelah pasti tidak ada sesi
 function showGate(){$('boot').hidden=true;$('gate').hidden=!!me}
