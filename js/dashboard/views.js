@@ -5,15 +5,15 @@ function home(){
  const next=K.filter(k=>k.tanggal>=now&&k.status!=='Terbit').sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).slice(0,10);
  const late=K.filter(k=>k.tanggal<now&&k.status!=='Terbit');
  return`<div class="cards">${J.map(j=>{const a=K.filter(k=>k.jenjang_id===j.id&&k.tanggal.startsWith(m));
-  return`<a class="card" href="#j/${esc(j.id)}/kalender" style="--c:${color(j.warna)}"><h3>${esc(j.nama)}</h3><strong>${a.length}</strong> konten bulan ini<small>${STATUS.map(s=>s+' '+a.filter(k=>k.status===s).length).join(' · ')}</small></a>`}).join('')}</div>
- ${late.length?`<h3>Lewat jadwal, belum terbit (${late.length})</h3>${late.map(k=>item(k,1)).join('')}`:''}
+  return`<a class="card" href="#j/${esc(j.id)}/kalender" style="--c:${color(j.warna)}"><h3>${esc(j.nama)}</h3><strong>${a.length}</strong> konten bulan ini<small>${STATUS.map(s=>`<span>${s} ${a.filter(k=>k.status===s).length}</span>`).join('')}</small></a>`}).join('')}</div>
+ ${late.length?`<h3 class="telat">Lewat jadwal, belum terbit (${late.length})</h3>${late.map(k=>item(k,1)).join('')}`:''}
  <h3>Jadwal terdekat</h3>${next.map(k=>item(k,1)).join('')||'<p class="empty">Belum ada jadwal. Buka kalender salah satu jenjang untuk menambah konten.</p>'}`}
 function calendar(j){
  const y=month.getFullYear(),m=month.getMonth(),n=new Date(y,m+1,0).getDate(),lead=(month.getDay()+6)%7,list=K.filter(k=>k.jenjang_id===j.id&&k.tanggal.startsWith(iso(month).slice(0,7))).sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
  let cells=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat(lead);
  for(let d=1;d<=n;d++){const t=iso(new Date(y,m,d)),a=list.filter(k=>k.tanggal===t),h=M.filter(x=>x.tanggal===t);
   cells+=`<button class="day${t===iso(new Date())?' today':''}" data-add="${t}" aria-label="${nice(t)}, ${a.length} konten">${d}${h.map(x=>`<span class="hari">${esc(x.nama)}</span>`).join('')}${a.map(k=>`<span data-edit="${esc(k.id)}">${esc(k.judul)}</span>`).join('')}</button>`}
- return`<div class="split"><div class="utama"><div class="bar"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><h3>${month.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</h3><button data-month="1" aria-label="Bulan berikutnya">›</button><button data-add="${iso(new Date())}">+ Konten</button></div>
+ return`<div class="split"><div class="utama"><div class="bar"><button data-month="-1" aria-label="Bulan sebelumnya">‹</button><h3>${month.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</h3><button data-month="1" aria-label="Bulan berikutnya">›</button><button data-add="${iso(month).slice(0,7)===iso(new Date()).slice(0,7)?iso(new Date()):iso(month)}">+ Konten</button></div>
  <div class="cal">${cells}</div>${list.map(k=>item(k)).join('')||'<p class="empty">Belum ada konten bulan ini. Klik tanggal untuk menambah.</p>'}</div>${panel(j,list)}</div>`}
 function panel(j,list){
  const now=iso(new Date()),mine=K.filter(k=>k.jenjang_id===j.id&&k.status!=='Terbit').sort((a,b)=>a.tanggal.localeCompare(b.tanggal));

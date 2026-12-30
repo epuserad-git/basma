@@ -181,3 +181,28 @@ textarea{resize:vertical}
 @media(min-width:721px) and (max-width:1100px){#app{grid-template-columns:184px minmax(0,1fr)}#side .brand{width:130px}header{min-height:54px;padding:0 16px}}
 @media(max-height:600px){header{min-height:48px}#editor .view p:not(#msg){display:none}}
 @media(pointer:coarse){button,select,input[type=text],input[type=date],textarea,#nav a{min-height:44px}input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{font-size:16px}input[type=range]{height:32px}}
+
+/* --- penyempurnaan UX --- */
+.tabs{display:flex;gap:2px;position:sticky;top:-18px;z-index:2;background:#fff;margin:0 -18px;padding:6px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:8px 2px;background:none;color:var(--mut);border:0;border-bottom:3px solid transparent;border-radius:0;box-shadow:none}
+.tabs button:hover{background:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--gold);font-weight:600}
+.tab{display:grid;gap:14px}
+.tab label:has(output){grid-template-columns:1fr auto}
+.tab label output{grid-area:1/2;font-variant-numeric:tabular-nums}
+.tab label input[type=range]{grid-column:1/-1}
+.drop{border:2px dashed #cfa98f;border-radius:12px;padding:16px;background:var(--soft);text-align:center;color:var(--acc)}
+.drop:focus-within{border-color:var(--acc)}
+button:disabled{opacity:.6;cursor:wait}
+#kform button{grid-column:1/-1}
+#kform #kdel,#kform #kcancel{grid-column:auto}
+#kform #kdel{color:#a32020}
+#kform #kdel[hidden]+#kcancel{grid-column:1/-1}
+.card small{display:flex;flex-wrap:wrap;gap:4px 12px}
+h3.telat{font-size:14px}
+#tirai{display:none}
+@media(max-width:720px){
+#side.open{box-shadow:var(--s3);width:min(280px,82vw)}
+#side.open~#tirai{display:block;position:fixed;inset:0;background:rgba(42,7,13,.4);z-index:5}
+#toast{left:16px;text-align:center}
+}

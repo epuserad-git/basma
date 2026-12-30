@@ -1,5 +1,5 @@
 // Network-first: update langsung terpakai, cache hanya cadangan saat offline.
-const CACHE='basma-v12';
+const CACHE='basma-v13';
 const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png',
   'css/style.css',
   'js/config.js',
@@ -11,6 +11,7 @@ const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png',
   'js/dashboard/actions.js',
   'js/dashboard/auth.js',
   'js/sw-register.js',
+  'js/ui.js',
   'assets/logo-header.png',
   'assets/logo-utama.png',
   'assets/logo-tk.png',
