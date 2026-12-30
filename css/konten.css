@@ -37,3 +37,41 @@
  .kkaki>button,.klain{flex:1 1 100%}
  #kform #ksimpan{order:0}
 }
+/* padat */
+#dlg{width:min(520px,94vw)}
+.kkepala{padding:6px 10px 6px 16px}
+#kform .kkepala h3{font-size:15px}
+#kform #ktutup{min-width:34px;min-height:34px;padding:0;font-size:22px}
+.kisi{gap:10px;padding:12px 16px;font-size:13px}
+.kbidang{gap:3px}
+#kform input:not([type=radio]),#kform select,#kform textarea{padding:6px 9px;font-size:14px}
+#kform [name=judul]{font-size:15px}
+#kform .kisi>.kbidang:first-of-type{position:relative}
+#kn-judul{position:absolute;top:0;right:0}
+.kdua{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kdua>*{min-width:0}
+.ktanggal{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:-4px}
+#kform .kcepat button,#kform #ksalin{min-height:28px;padding:2px 10px;font-size:12px}
+#kinfo{flex:1 1 180px;line-height:1.35}
+#kform legend{margin-bottom:3px}
+.pil{gap:5px}
+.pil span{min-height:30px;padding:0 11px}
+.alur-status{gap:0;padding:2px}
+.kkaki{flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+.klain{gap:2px}
+#kform .kkaki button{min-height:34px;padding:5px 11px;font-size:13px;white-space:nowrap}
+#kform .klain button{padding-inline:5px}
+@media(pointer:coarse){
+ #kform input:not([type=radio]),#kform select,#kform textarea{font-size:16px;min-height:40px}
+ .pil span{min-height:36px}
+ #kform .kcepat button,#kform #ksalin{min-height:34px}
+ #kform .kkaki button{min-height:40px}
+}
+@media(max-width:600px){
+ #dlg{width:100%}
+ .kkaki{flex-wrap:wrap}
+ .klain{flex:1 1 100%;justify-content:space-between;order:4;margin:0}
+ .klain:has(>[hidden]){display:none}
+ .kkaki>button{flex:1 1 0}
+ #kform #ksimpan{order:3}
+}

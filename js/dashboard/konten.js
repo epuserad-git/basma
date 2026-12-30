@@ -57,6 +57,6 @@ $('kdup').onclick=()=>{
 $('ksalin').onclick=async()=>{
  try{await navigator.clipboard.writeText(el.caption.value);$('ksalin').textContent='Tersalin'}
  catch{el.caption.select();$('ksalin').textContent='Tekan Ctrl+C'}
- setTimeout(()=>$('ksalin').textContent='Salin caption',2000);
+ setTimeout(()=>$('ksalin').textContent='Salin',2000);
 };
 })();
