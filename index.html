@@ -179,6 +179,23 @@ textarea{resize:vertical}
 #editor canvas{max-height:calc(100vh - 230px)}
 }
 @media(max-width:960px){#editor .view{position:sticky;top:64px;z-index:4;padding:10px}#editor canvas{max-height:38vh}#editor .view p:not(#msg){display:none}#f .aksi{position:static}}
+/* editor selalu pas satu layar: tegak = atas-bawah, mendatar = kiri-kanan */
+#app:has(#editor:not([hidden])){height:100vh;height:100dvh;grid-template-rows:100%;overflow:hidden}
+#app:has(#editor:not([hidden])) #content{min-height:0;height:100%}
+#editor{flex:1;min-height:0;max-width:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,56%) minmax(0,1fr);gap:12px;padding:12px;align-items:stretch}
+#editor .view{order:-1;position:static;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;overflow:hidden;padding:10px}
+#editor canvas{flex:1;width:100%;height:0;min-height:0;max-height:none;object-fit:contain;box-shadow:none}
+#editor .view .aksi{flex:none;flex-wrap:nowrap;gap:6px}#editor .view .aksi button{padding-left:6px;padding-right:6px}
+#editor .view p:empty{display:none}
+#f.panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+#f .aksi{position:sticky;bottom:-18px;margin:0 -18px -18px;width:auto;padding:10px 18px;background:#fff;border-top:1px solid var(--line)}
+@media(orientation:landscape) and (min-width:700px){
+#editor{grid-template-columns:clamp(260px,32%,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#editor .view{order:0}
+}
+@media(min-width:721px) and (max-width:1100px){#app{grid-template-columns:184px minmax(0,1fr)}#side .brand{width:130px}header{min-height:54px;padding:0 16px}}
+@media(max-height:600px){header{min-height:48px}#editor .view p:not(#msg){display:none}}
+@media(pointer:coarse){button,select,input[type=text],input[type=date],textarea,#nav a{min-height:44px}input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{font-size:16px}input[type=range]{height:32px}}
 </style>
 </head>
 <body>
@@ -209,7 +226,7 @@ textarea{resize:vertical}
 </form>
 <div class="view">
 <canvas id="c" width="1080" height="1350" aria-label="Pratinjau desain"></canvas>
-<p>Geser untuk mengatur foto, gulir untuk memperbesar.</p>
+<p>Geser untuk mengatur foto, cubit atau gulir untuk memperbesar.</p>
 <div class="aksi"><button id="dl" type="button">Unduh PNG</button><button id="jpg" type="button" class="alt">Unduh JPG</button><button id="copy" type="button" class="alt">Salin</button><button id="share" type="button" class="alt" hidden>Bagikan</button></div>
 <p id="msg" role="status"></p>
 </div>
@@ -346,10 +363,13 @@ if(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'i
  $('share').onclick=async()=>{if(!img.photo){$('msg').textContent='Pilih foto dulu.';return}
   try{await navigator.share({files:[new File([await blobOf('image/png')],nama('png'),{type:'image/png'})]})}catch(e){}}}
 $('f').addEventListener('submit',e=>e.preventDefault());
-let last=null;
-c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};
-c.onpointermove=e=>{if(!last||!img.photo)return;const b=c.getBoundingClientRect(),k=1080/b.width;off.x+=(e.clientX-last.clientX)*k;off.y+=(e.clientY-last.clientY)*k;last=e;draw()};
-c.onpointerup=c.onpointercancel=()=>{if(last)ingat();last=null};
+const jari=new Map();let jarak=0;
+const rentang=()=>{const[a,b]=[...jari.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);jari.set(e.pointerId,e);jarak=jari.size===2?rentang():0};
+c.onpointermove=e=>{const lama=jari.get(e.pointerId);if(!lama||!img.photo)return;jari.set(e.pointerId,e);
+ if(jari.size===2){const d=rentang();if(jarak)$('zoom').value=$('zoom').value*d/jarak;jarak=d}
+ else{const b=c.getBoundingClientRect(),k=1/Math.min(b.width/1080,b.height/c.height);off.x+=(e.clientX-lama.clientX)*k;off.y+=(e.clientY-lama.clientY)*k}draw()};
+c.onpointerup=c.onpointercancel=e=>{if(jari.delete(e.pointerId))ingat();jarak=0};
 $('dl').onclick=()=>unduh('image/png','png');
 draw();
 Promise.all(['100px "Caveat Brush"','300 100px "Hanken Grotesk"','500 30px "Hanken Grotesk"','800 30px "Hanken Grotesk"','400 30px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(draw,draw);
