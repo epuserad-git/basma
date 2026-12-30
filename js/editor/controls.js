@@ -1,7 +1,7 @@
 $('f').addEventListener('input',e=>{const t=e.target;
  if(t.id==='font'&&!+t.value)document.fonts.load(`100px "${t.value}"`).then(draw);
- if(t.type==='file'){const file=t.files[0];if(!file)return;if(t.id==='photo'){setPhoto(file);return}const i=new Image(),u=URL.createObjectURL(file);
-  i.onload=()=>{img[t.id]=i;if(t.id!=='photo'){logoData[t.id]=shrink(i);simpan()}if(t.id==='photo'){off.x=off.y=0;$('zoom').value=1}$('msg').textContent='';draw()};
+ if(t.type==='file'){const file=t.files[0];if(!file)return;if(t.id==='photo'){setPhoto(file);return}const i=new Image(),u=URL.createObjectURL(file),untuk=loaded;
+  i.onload=()=>{if(loaded!==untuk)return;img[t.id]=i;if(t.id!=='photo'){logoData[t.id]=shrink(i);simpan()}if(t.id==='photo'){off.x=off.y=0;$('zoom').value=1}$('msg').textContent='';draw()};
   i.onerror=()=>{$('msg').textContent='Gambar tidak bisa dibuka. Gunakan JPG atau PNG.'};i.src=u;return}
   save();draw()});
 // foto disimpan di browser ini (IndexedDB) supaya tidak hilang saat refresh

@@ -90,3 +90,12 @@ tombol();draw();
 
 // --- satu kali gambar per frame layar ---
 (()=>{const gambar=draw;let frame=0;draw=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;gambar()})}})();
+
+// --- pengaman ---
+// foto yang dijatuhkan di luar pratinjau tidak boleh membuat browser meninggalkan aplikasi
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{if(e.defaultPrevented||e.target.type==='file')return;e.preventDefault();if(!$('editor').hidden)setPhoto(e.dataTransfer.files[0])});
+// simpan otomatis yang masih tertunda langsung dikirim saat aplikasi ditutup/disembunyikan
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('msg').textContent==='Menyimpan...')simpan(0)});
+// sesi habis: kembali ke halaman masuk
+sb?.auth.onAuthStateChange?.(ev=>{if(ev==='SIGNED_OUT'&&me)location.reload()});

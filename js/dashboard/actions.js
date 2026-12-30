@@ -25,17 +25,18 @@ $('view').onclick=async e=>{
  else if(add)edit({jenjang_id:cur.id,tanggal:add.dataset.add,platform:'Instagram',status:'Ide'});
  else if(mo){month=new Date(month.getFullYear(),month.getMonth()+ +mo.dataset.month,1);route()}};
 const formRow=()=>{const r=Object.fromEntries(new FormData($('kform')));r.id=r.id||crypto.randomUUID();r.judul=r.judul.trim();return r};
-$('kform').onsubmit=async e=>{e.preventDefault();if(await put('konten',formRow())){$('dlg').close();route();toast('Konten tersimpan.')}};
+$('kform').onsubmit=async e=>{e.preventDefault();const r=formRow();if(!r.judul)return toast('Judul tidak boleh kosong.');if(await put('konten',r)){$('dlg').close();route();toast('Konten tersimpan.')}};
 $('kcancel').onclick=()=>$('dlg').close();
 $('kdel').onclick=async()=>{if(confirm('Hapus konten ini?')&&await del($('kform').elements.id.value)){$('dlg').close();route()}};
-$('kdesign').onclick=()=>{const r=formRow(),j=J.find(x=>x.id===r.jenjang_id);$('dlg').close();loaded=null;
- location.hash=`#j/${j.id}/template`;route();const w=r.judul.split(' '),h=Math.ceil(w.length/3);$('t1').value=w.slice(0,h).join(' ');$('t2').value=w.slice(h).join(' ');draw()};
-$('view').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+$('kdesign').onclick=async()=>{if(!$('kform').reportValidity())return;const r=formRow();if(!await put('konten',r))return;const j=J.find(x=>x.id===r.jenjang_id);$('dlg').close();loaded=null;
+ location.hash=`#j/${j.id}/template`;route();const w=r.judul.split(' '),h=Math.ceil(w.length/3);$('t1').value=w.slice(0,h).join(' ');$('t2').value=w.slice(h).join(' ');draw();simpan()};
+let sibuk=false;
+$('view').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;if(sibuk)return;sibuk=true;try{
  if(f.className==='mform'){if(await put('momen',{id:crypto.randomUUID(),tanggal:f.elements.tanggal.value,nama:f.elements.nama.value.trim()})){route();toast('Momen tersimpan.')}return}
  const old=J.find(j=>j.id===f.dataset.j),baru=f.elements.nama.value.trim().toLowerCase();
  if(J.some(j=>j!==old&&j.nama.trim().toLowerCase()===baru))return toast('Nama jenjang sudah dipakai.');
  const row={...(old||{id:crypto.randomUUID(),urutan:Math.max(0,...J.map(j=>j.urutan))+1,template:{}}),nama:f.elements.nama.value.trim(),warna:f.elements.warna.value};
- if(row.nama&&await put('jenjang',row)){loaded=null;route();toast('Jenjang tersimpan.')}});
+ if(row.nama&&await put('jenjang',row)){loaded=null;route();toast('Jenjang tersimpan.')}}finally{sibuk=false}});
 $('view').addEventListener('input',e=>{const f=e.target.closest('.jkartu');if(!f)return;
  const w=f.elements.warna.value,j=J.find(x=>x.id===f.dataset.j);f.style.setProperty('--c',w);
  f.querySelectorAll('[data-warna]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.warna===w));
