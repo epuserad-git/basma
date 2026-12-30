@@ -1,0 +1,24 @@
+// ===== Dashboard =====
+const URL_=SUPABASE_URL,KEY=SUPABASE_KEY,STATUS=['Ide','Desain','Siap','Terbit'];
+const sb=window.supabase?window.supabase.createClient(URL_,KEY):null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#5c0f22';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+let me=null,J=[],K=[],M=[],cur=null,month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const DEFAULT={fields:Object.fromEntries(KEEP.map(k=>[k,$(k).value])),deco:true};
+const toast=m=>{$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',5000)};
+const fail=e=>{if(e)toast('Gagal: '+e.message);return !!e};
+
+// --- data: Supabase ---
+async function all(table,order){let out=[];for(let i=0;;i+=1000){const{data,error}=await sb.from(table).select('*').order(order).order('id').range(i,i+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out}}
+async function load(){
+ J=await all('jenjang','urutan');K=await all('konten','tanggal');
+ try{M=await all('momen','tanggal')}catch(e){M=[];toast('Tabel momen belum ada. Jalankan momen.sql.')}}
+async function put(table,row){
+ const list={jenjang:J,konten:K,momen:M}[table],i=list.findIndex(x=>x.id===row.id);
+ const{data,error}=await sb.from(table).upsert(row).select().single();if(fail(error))return false;row=data;
+ i<0?list.push(row):list[i]=row;return true}
+async function del(id,table='konten'){
+ const{data,error}=await sb.from(table).delete().eq('id',id).select();if(fail(error))return false;if(!data.length){toast('Tidak ada izin menghapus.');return false}
+ if(table==='momen')M=M.filter(x=>x.id!==id);else K=K.filter(x=>x.id!==id);return true}
