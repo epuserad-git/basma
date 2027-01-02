@@ -1,5 +1,10 @@
 // --- template per jenjang ---
 let loaded=null;
+// editor disembunyikan sampai template tiba, supaya isian jenjang lain tidak tersimpan ke sini
+async function bukaTemplate(j){
+ if(j.template)return useTemplate(j);
+ loaded=null;$('editor').hidden=true;
+ if(await ambilTemplate([j])&&cur?.id===j.id&&location.hash.endsWith('/template'))route()}
 function useTemplate(j){
  if(loaded===j.id)return;loaded=j.id;
  const t=j.template||{},f={...DEFAULT.fields,...t.fields};
@@ -12,13 +17,13 @@ function useTemplate(j){
 
 // pengaturan tersimpan otomatis per jenjang
 const tunda={};let antre=Promise.resolve();
-function simpan(jeda=700){
+function simpan(jeda=2000){
  const id=loaded;if(!id||!me)return;
  const fields={};KEEP.forEach(k=>fields[k]=$(k).value);
  const template={fields,deco:$('deco').checked,...logoData};
  clearTimeout(tunda[id]);$('msg').textContent='Menyimpan...';
  tunda[id]=setTimeout(()=>{antre=antre.then(async()=>{const j=J.find(x=>x.id===id);if(!j)return;
-  const ok=await put('jenjang',{...j,template});if(cur&&cur.id===id)cur=J.find(x=>x.id===id);
+  const ok=await putTemplate(id,template);
   $('msg').textContent=ok?'Pengaturan tersimpan.':'Belum tersimpan. Cek koneksi, lalu tekan Simpan sekarang.'}).catch(()=>{$('msg').textContent='Belum tersimpan. Cek koneksi, lalu tekan Simpan sekarang.'})},jeda)}
 $('f').addEventListener('input',e=>{if(e.target.type!=='file'&&e.target.id!=='zoom')simpan()});
 $('push').onclick=()=>simpan(0);

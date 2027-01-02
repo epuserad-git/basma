@@ -44,4 +44,4 @@ $('dl').onclick=()=>unduh('image/png','png');
 draw();
 Promise.all(['100px "Caveat Brush"','300 100px "Hanken Grotesk"','500 30px "Hanken Grotesk"','800 30px "Hanken Grotesk"','400 30px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(draw,draw);
 
-function shrink(i){const k=Math.min(1,600/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=Math.round(i.width*k);v.height=Math.round(i.height*k);v.getContext('2d').drawImage(i,0,0,v.width,v.height);return v.toDataURL('image/png')}
+function shrink(i){const k=Math.min(1,600/Math.max(i.width,i.height)),v=document.createElement('canvas');v.width=Math.round(i.width*k);v.height=Math.round(i.height*k);v.getContext('2d').drawImage(i,0,0,v.width,v.height);return v.toDataURL('image/webp',.9)}

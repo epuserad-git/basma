@@ -22,7 +22,7 @@ $('view').onclick=async e=>{
  else if(add)edit({jenjang_id:cur.id,tanggal:add.dataset.add,platform:'Instagram',status:'Ide'});
  else if(mo){month=new Date(month.getFullYear(),month.getMonth()+ +mo.dataset.month,1);route()}};
 const formRow=()=>{const r=Object.fromEntries(new FormData($('kform')));r.id=r.id||crypto.randomUUID();r.judul=r.judul.trim();return r};
-$('kdesign').onclick=async()=>{if(!$('kform').reportValidity())return;const r=formRow();if(!await put('konten',r))return;const j=J.find(x=>x.id===r.jenjang_id);$('dlg').close();loaded=null;
+$('kdesign').onclick=async()=>{if(!$('kform').reportValidity())return;const r=formRow();if(!await put('konten',r))return;const j=J.find(x=>x.id===r.jenjang_id);if(!await ambilTemplate([j]))return;$('dlg').close();loaded=null;
  location.hash=`#j/${j.id}/template`;route();const w=r.judul.split(' '),h=Math.ceil(w.length/3);$('t1').value=w.slice(0,h).join(' ');$('t2').value=w.slice(h).join(' ');draw();simpan()};
 let sibuk=false;
 $('view').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;if(sibuk)return;sibuk=true;try{

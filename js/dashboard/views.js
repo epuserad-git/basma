@@ -41,6 +41,11 @@ function manage(){
   ${baru?'':`<div class="alat"><button type="button" class="alt" data-geser="-1" aria-label="Naikkan urutan ${esc(j.nama)}"${i?'':' disabled'}>←</button><button type="button" class="alt" data-geser="1" aria-label="Turunkan urutan ${esc(j.nama)}"${i<J.length-1?'':' disabled'}>→</button><a href="#j/${esc(j.id)}/kalender">Kalender</a><a href="#j/${esc(j.id)}/template">Template</a></div><button type="button" class="hapus" data-deljenjang>Hapus jenjang</button>`}</form>`};
  return`<p class="empty">Atur nama, warna, dan urutan jenjang. Urutan ini dipakai di menu dan beranda.</p><div class="jgrid">${J.map(kartu).join('')}${kartu({id:'',nama:'',warna:'#5c0f22'})}</div>`}
 
+// ganti gambar logo saja setelah template tiba, agar isian formulir tidak tertimpa
+async function logoKelola(){
+ if(!await ambilTemplate(J))return;
+ document.querySelectorAll('.jkartu[data-j]').forEach(f=>{const s=J.find(j=>j.id===f.dataset.j)?.template?.logoL,i=f.querySelector('img');
+  if(i&&typeof s==='string'&&s.startsWith('data:image/'))i.src=s})}
 function route(){
  if(!me)return;
  const[,id,tab='kalender']=location.hash.match(/^#j\/([^/]+)\/?(\w*)/)||[];
@@ -49,6 +54,7 @@ function route(){
  $('nav').innerHTML=`<a href="#beranda" class="${!cur&&!manageOn?'on':''}">Beranda</a>${J.map(j=>`<a href="#j/${esc(j.id)}/kalender" class="${cur===j?'on':''}"><u style="background:${color(j.warna)}"></u>${esc(j.nama)}</a>${cur===j?`<div><a href="#j/${esc(j.id)}/kalender" class="${t==='kalender'?'on':''}">Kalender konten</a><a href="#j/${esc(j.id)}/template" class="${t==='template'?'on':''}">Template</a></div>`:''}`).join('')}${me.role==='admin'?`<a href="#kelola" class="${manageOn?'on':''}">Kelola jenjang</a>`:''}`;
  $('title').textContent=cur?cur.nama+' · '+(t==='template'?'Template':'Kalender konten'):manageOn?'Kelola jenjang':'Beranda';
  $('editor').hidden=t!=='template';$('view').hidden=t==='template';
- if(t==='template')useTemplate(cur);else $('view').innerHTML=cur?calendar(cur):manageOn?manage():home();
+ if(t==='template')bukaTemplate(cur);else $('view').innerHTML=cur?calendar(cur):manageOn?manage():home();
+ if(manageOn&&J.some(j=>!j.template))logoKelola();
  $('side').classList.remove('open')}
 window.onhashchange=route;

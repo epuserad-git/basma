@@ -26,6 +26,11 @@ Script dimuat berurutan dan berbagi scope global, jadi urutan `<script>` di `ind
 1. Supabase > **SQL Editor**: jalankan `supabase.sql`.
 2. **Authentication > Users > Add user** (centang Auto Confirm).
 3. Daftarkan akun itu sebagai admin dengan perintah di bagian bawah `supabase.sql`.
-4. Jalankan `momen.sql`, lalu `keamanan.sql`.
+4. Jalankan `momen.sql`, lalu `keamanan.sql` dan `hemat.sql`.
 5. **Authentication > Sign In / Providers**: matikan *Allow new users to sign up*.
 6. Unggah semua file ke repository GitHub dengan struktur folder yang sama.
+
+## Hemat free tier Supabase
+- `template` (berisi logo) baru diambil saat halaman Template atau Kelola jenjang dibuka.
+- Simpan otomatis hanya mengirim kolom `template`, 2 detik setelah berhenti mengetik, dan dilewati bila tidak berubah.
+- `.github/workflows/jaga-aktif.yml` memanggil database tiap 2 hari agar proyek tidak di-pause. GitHub mematikan jadwal ini bila repository tidak ada aktivitas 60 hari; aktifkan lagi di tab **Actions**.
