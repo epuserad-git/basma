@@ -30,6 +30,10 @@ Script dimuat berurutan dan berbagi scope global, jadi urutan `<script>` di `ind
 5. **Authentication > Sign In / Providers**: matikan *Allow new users to sign up*.
 6. Unggah semua file ke repository GitHub dengan struktur folder yang sama.
 
+## Kecepatan
+- Service worker menampilkan file dari cache lalu memperbaruinya di belakang. Setelah deploy, versi baru terlihat saat aplikasi dibuka kedua kali.
+- Data terakhir disimpan di browser (dihapus saat keluar) supaya dashboard langsung tampil.
+
 ## Hemat free tier Supabase
 - `template` (berisi logo) baru diambil saat halaman Template atau Kelola jenjang dibuka.
 - Simpan otomatis hanya mengirim kolom `template`, 2 detik setelah berhenti mengetik, dan dilewati bila tidak berubah.

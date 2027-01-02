@@ -30,6 +30,7 @@ function brush(cx,y,w){x.strokeStyle='#faf2e7';x.lineCap='round';
   x.lineWidth=1+r(3.7)*3;x.beginPath();x.moveTo(a,y+dy+22);x.quadraticCurveTo(cx,y+dy-4,b,y+dy-22);x.stroke()}}
 function at(ax,ay,s,dx,dy,fn){x.save();x.translate(ax+dx,ay+dy);x.scale(s/100,s/100);x.translate(-ax,-ay);fn();x.restore()}
 function draw(){
+ if($('editor').hidden)return;
  chips();
  const H=+$('size').value;if(c.height!==H)c.height=H;
  const lay=$('lay').value,col=$('col').value,d=$('dark').value/100,g=$('glow').value/100,left=$('al').value==='left';

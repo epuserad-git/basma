@@ -13,7 +13,7 @@ function useTemplate(j){
  delete img.photo;delete img.logoR;basma=brandImg(brandFor(j.nama));img.logoL=basma;delete logoData.logoL;delete logoData.logoR;
  ['logoL','logoR'].forEach(id=>{const src=t[id];if(typeof src!=='string'||!src.startsWith('data:image/'))return;
   logoData[id]=src;const i=new Image();i.onload=()=>{if(loaded!==j.id||logoData[id]!==src)return;img[id]=i;draw()};i.src=src});
- $('msg').textContent='';muat(j.id);document.fonts.load(`100px "${$('font').value}"`).then(draw,draw);draw()}
+ $('msg').textContent='';muat(j.id);document.fonts.load(`100px "${$('font').value}"`).then(draw,draw);muatHuruf();draw()}
 
 // pengaturan tersimpan otomatis per jenjang
 const tunda={};let antre=Promise.resolve();
