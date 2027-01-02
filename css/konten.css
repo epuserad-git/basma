@@ -57,3 +57,5 @@
  .kkaki>button{flex:1}
 }
 #kform #kjenjang[hidden]{display:none}
+/* aturan lama "#kform label{grid-column:1/-1}" membuat pilihan status dan platform menumpuk */
+#kform .kstatus label,#kform .kplat label{grid-column:auto}
