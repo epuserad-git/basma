@@ -98,4 +98,4 @@ addEventListener('drop',e=>{if(e.defaultPrevented||e.target.type==='file')return
 // simpan otomatis yang masih tertunda langsung dikirim saat aplikasi ditutup/disembunyikan
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('msg').textContent==='Menyimpan...')simpan(0)});
 // sesi habis: kembali ke halaman masuk
-sb?.auth.onAuthStateChange?.(ev=>{if(ev==='SIGNED_OUT'&&me)location.reload()});
+sb?.auth.onAuthStateChange?.(ev=>{if(ev==='SIGNED_OUT'&&me)hapusFoto().then(()=>location.reload())});

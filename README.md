@@ -7,7 +7,8 @@ Beranda, kalender konten dan template per jenjang. HTML, CSS dan JavaScript bias
 |---|---|
 | `index.html` | Markup halaman |
 | `css/style.css` | Semua gaya |
-| `js/config.js` | URL dan publishable key Supabase |
+| `js/config.js` | URL dan publishable key Supabase (kalau URL diganti, ubah juga CSP di `index.html`) |
+| `js/vendor/supabase.js` | supabase-js 2.45.4, disimpan lokal |
 | `js/editor/canvas.js` | State editor, logo, menggambar desain |
 | `js/editor/controls.js` | Input, foto, geser/zoom, unduh dan bagikan |
 | `js/dashboard/data.js` | Koneksi Supabase, baca/tulis/hapus |
@@ -25,4 +26,6 @@ Script dimuat berurutan dan berbagi scope global, jadi urutan `<script>` di `ind
 1. Supabase > **SQL Editor**: jalankan `supabase.sql`.
 2. **Authentication > Users > Add user** (centang Auto Confirm).
 3. Daftarkan akun itu sebagai admin dengan perintah di bagian bawah `supabase.sql`.
-4. Unggah semua file ke repository GitHub dengan struktur folder yang sama.
+4. Jalankan `momen.sql`, lalu `keamanan.sql`.
+5. **Authentication > Sign In / Providers**: matikan *Allow new users to sign up*.
+6. Unggah semua file ke repository GitHub dengan struktur folder yang sama.

@@ -1,9 +1,10 @@
 // Network-first: update langsung terpakai, cache hanya cadangan saat offline.
-const CACHE='basma-v25';
+const CACHE='basma-v26';
 const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png',
   'css/style.css','css/konten.css',
   'js/dashboard/konten.js',
   'js/config.js',
+  'js/vendor/supabase.js',
   'js/editor/canvas.js',
   'js/editor/controls.js',
   'js/dashboard/data.js',
@@ -18,7 +19,7 @@ const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png',
   'assets/logo-tk.png',
   'assets/logo-sd.png',
   'assets/logo-smp.png'];
-const CDN=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
+const CDN=['fonts.googleapis.com','fonts.gstatic.com'];
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys()

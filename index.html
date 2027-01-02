@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://yeayeinqspordzykcxll.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Dashboard manajemen konten Yayasan Badrussalam Magetan.">
 <meta name="theme-color" content="#5c0f22">
@@ -66,7 +68,7 @@
 <button id="ksimpan">Simpan</button><button id="klagi">Simpan + baru</button><button type="button" id="kdesign">Buat desain</button></div>
 </form></dialog>
 <p id="toast" role="status"></p>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/editor/canvas.js"></script>
 <script src="js/editor/controls.js"></script>
