@@ -1,5 +1,5 @@
 // Tampil dari cache dulu, lalu diperbarui di belakang: versi baru terpakai saat dibuka berikutnya.
-const CACHE='basma-v29';
+const CACHE='basma-v30';
 const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png',
   'css/style.css','css/konten.css','css/depth.css',
   'js/dashboard/konten.js',
